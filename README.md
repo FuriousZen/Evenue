@@ -48,7 +48,7 @@ This repo is organized as a small microservice system:
 
 ## Prereqs
 - Docker Desktop installed and running
-- kind
+- Kubernetes + kind
 
 ## Start the stack
 From the repo root: docker compose up -d --build. 
