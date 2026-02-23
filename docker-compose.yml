@@ -27,6 +27,28 @@ services:
       DB_NAME: evenue
       # IMPORTANT: inside Docker, Mongo is reachable by service name "mongo"
       MONGO_URI: mongodb://admin:password@mongo:27017
+  web:
+    build:
+      context: ./apps/web
+    container_name: evenue-web
+    restart: always
+    depends_on:
+      - api
+    ports:
+      - "5173:5173"
+    environment:
+      # The browser is on your laptop, so it should call the host-exposed API port
+      VITE_API_BASE: http://localhost:3000
+  scraper:
+    build:
+      context: ./apps/scraper
+    container_name: evenue-scraper
+    depends_on:
+      - api
+    environment:
+      API_BASE: http://api:3000
+      SOURCE_URL: https://uvaalumni.org/calendar/
+      SOURCE_NAME: UVA Alumni Calendar
 
 volumes:
   mongo_data:

@@ -98,13 +98,29 @@ app.post("/events", async (req, res) => {
   }
 });
 
-// List upcoming events (simple)
 app.get("/events", async (req, res) => {
   const limit = Math.min(parseInt(req.query.limit || "50", 10), 200);
-  const q = req.query.q;
+
+  const q = (req.query.q || "").trim();
+  const sourceName = (req.query.sourceName || "").trim();
+  const tag = (req.query.tag || "").trim();
+  const range = (req.query.range || "30").trim(); // "7", "30", "all"
 
   const filter = {};
+
   if (q) filter.$text = { $search: q };
+  if (sourceName) filter.sourceName = sourceName;
+  if (tag) filter.tags = tag;
+
+  // upcoming date window
+  if (range !== "all") {
+    const days = parseInt(range, 10);
+    if (!isNaN(days)) {
+      const now = new Date();
+      const to = new Date(now.getTime() + days * 24 * 60 * 60 * 1000);
+      filter.startTime = { $gte: now, $lte: to };
+    }
+  }
 
   const docs = await events
     .find(filter)
@@ -113,6 +129,12 @@ app.get("/events", async (req, res) => {
     .toArray();
 
   res.json(docs);
+});
+
+app.get("/meta", async (req, res) => {
+  const sources = await events.distinct("sourceName");
+  const tags = await events.distinct("tags");
+  res.json({ sources: sources.sort(), tags: tags.sort() });
 });
 
 connectMongo()
