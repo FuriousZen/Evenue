@@ -137,6 +137,10 @@ app.get("/meta", async (req, res) => {
   res.json({ sources: sources.sort(), tags: tags.sort() });
 });
 
+app.get("/whoami", (req, res) => {
+  res.json({ pod: process.env.HOSTNAME });
+});
+
 connectMongo()
   .then(() => {
     app.listen(PORT, () => console.log(`🚀 API listening on http://localhost:${PORT}`));

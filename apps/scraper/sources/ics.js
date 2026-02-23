@@ -20,17 +20,15 @@ function normalizeIcsEvents(icsText, { sourceName, sourceUrl, tags = [] }) {
     const startTime = item.start ? new Date(item.start).toISOString() : null;
     if (!startTime) continue;
 
-    const endTime = item.end ? new Date(item.end).toISOString() : null;
-
     events.push({
       title,
       description: item.description || "",
       startTime,
-      endTime,
+      endTime: item.end ? new Date(item.end).toISOString() : null,
       location: item.location || "",
       org: "",
       sourceName,
-      sourceUrl, // the feed url is fine for v1; later you can store item.url if present
+      sourceUrl,
       tags,
     });
   }
