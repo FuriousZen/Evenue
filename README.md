@@ -51,31 +51,31 @@ This repo is organized as a small microservice system:
 - kind
 
 ## Start the stack
-From the repo root: docker compose up -d --build
-docker ps
-curl http://localhost:3000/health
-docker compose run --rm scraper
-docker compose logs -f api
+From the repo root: docker compose up -d --build. 
+docker ps<br>
+curl http://localhost:3000/health<br>
+docker compose run --rm scraper<br>
+docker compose logs -f api<br>
 
 ## Run with Kubernetes (kind)
-kind create cluster --name evenue
-kubectl config use-context kind-evenue
-kubectl get nodes
+kind create cluster --name evenue<br>
+kubectl config use-context kind-evenue<br>
+kubectl get nodes<br>
 
-From repo root:
-docker build -t evenue-api:dev ./apps/api
-docker build -t evenue-web:dev ./apps/web
-docker build -t evenue-scraper:dev ./apps/scraper
-kubectl apply -f infra/k8s/evenue.yaml
-kubectl -n evenue get pods -w
-kubectl -n evenue port-forward svc/api 4000:3000
-kubectl -n evenue port-forward svc/web 5173:5173
+From repo root:<br>
+docker build -t evenue-api:dev ./apps/api<br>
+docker build -t evenue-web:dev ./apps/web<br>
+docker build -t evenue-scraper:dev ./apps/scraper<br>
+kubectl apply -f infra/k8s/evenue.yaml<br>
+kubectl -n evenue get pods -w<br>
+kubectl -n evenue port-forward svc/api 4000:3000<br>
+kubectl -n evenue port-forward svc/web 5173:5173<br><br>
 
 Run scraper manually:
-kubectl -n evenue create job --from=cronjob/scraper scraper-now
-kubectl -n evenue logs -l job-name=scraper-now -f
+kubectl -n evenue create job --from=cronjob/scraper scraper-now<br>
+kubectl -n evenue logs -l job-name=scraper-now -f<br>
 
-kubectl -n evenue logs -l app=api -f
+kubectl -n evenue logs -l app=api -f<br>
 
 ## Website when running
 http://localhost:5173
