@@ -1,194 +1,169 @@
-const axios = require("axios");
-const cheerio = require("cheerio");
-const { URL } = require("url");
-
-const SOURCE_TYPE = process.env.SOURCE_TYPE || "html";
-const API_BASE = process.env.API_BASE || "http://localhost:3000";
-const SOURCE_URL = process.env.SOURCE_URL; // you will set this
-const SOURCE_NAME = process.env.SOURCE_NAME || "UVA Source";
-
-function must(val, name) {
-  if (!val) {
-    console.error(`Missing required env var: ${name}`);
-    process.exit(1);
-  }
-}
-
-function isValidEvent(ev) {
-  if (!ev.title || ev.title.trim().length < 3) return false;
-  if (!ev.sourceUrl || !ev.sourceUrl.startsWith("http")) return false;
-  const d = new Date(ev.startTime);
-  if (isNaN(d.getTime())) return false;
-  return true;
-}
-
-async function postEvent(ev) {
-  const res = await axios.post(`${API_BASE}/events`, ev, {
-    headers: { "Content-Type": "application/json" },
-  });
-  return res.data;
-}
+#!/usr/bin/env node
+"use strict";
 
 /**
- * Example parser: YOU will tweak selectors per site.
- * For v1, just prove the pipeline: extract a title + date and post it.
+ * Evenue scraper entry point.
+ *
+ *   node scraper.js                          # every enabled source
+ *   node scraper.js --tag career             # only career/job-fair feeds
+ *   node scraper.js --adapter ics
+ *   node scraper.js --source localist-vcu
+ *   node scraper.js --dry-run                # harvest but do not POST
+ *   node scraper.js --out events.json        # also write harvested events
+ *
+ * Environment:
+ *   API_BASE            default http://localhost:3000
+ *   SCRAPE_WINDOW_DAYS  default 90
+ *   SCRAPE_CONCURRENCY  default 6
+ *   SCRAPE_BATCH_SIZE   default 200
+ *   HTTP_TIMEOUT_MS     default 20000
+ *   HTTP_MIN_HOST_MS    default 1000 (per-host politeness gap)
  */
-function parseEventsFromHtml(html) {
-  const $ = cheerio.load(html);
-  const items = [];
 
-  // Try The Events Calendar (common WP plugin)
-  const nodes = $(".tribe-events-calendar-list__event, .tribe-events-list__event-row, article.tribe-events-calendar-list__event");
+const fs = require("node:fs");
+const axios = require("axios");
+require("dotenv").config();
 
-  if (nodes.length > 0) {
-    nodes.each((_, el) => {
-      const titleEl =
-        $(el).find(".tribe-events-calendar-list__event-title a").first() ||
-        $(el).find(".tribe-events-list-event-title a").first() ||
-        $(el).find("a").first();
+const { selectSources, enabledSources, deadSources } = require("./src/registry");
+const { createFetcher } = require("./src/fetcher");
+const { harvestAll, publishEvents } = require("./src/pipeline");
 
-      const title = titleEl.text().trim();
-      const href = titleEl.attr("href");
-
-      const dateText =
-        $(el).find("time").first().attr("datetime") ||
-        $(el).find(".tribe-event-date-start").text().trim() ||
-        $(el).find(".tribe-events-calendar-list__event-date-tag-datetime").text().trim();
-
-      const location =
-        $(el).find(".tribe-events-calendar-list__event-venue").text().trim() ||
-        $(el).find(".tribe-events-venue-details").text().trim() ||
-        "";
-
-      if (!title || !href) return;
-
-      // If datetime attribute exists, it’s usually ISO and safe.
-      // If not, we’ll fall back to "now+7days" so the pipeline still works.
-      let startTime = null;
-      if (dateText) {
-        const d = new Date(dateText);
-        if (!isNaN(d.getTime())) startTime = d.toISOString();
-      }
-      if (!startTime) {
-        startTime = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
-      }
-      if (/skip to main content|about us|mission|staff directory|board/i.test(title)) return;
-
-      items.push({
-        title,
-        startTime,
-        location,
-        org: "",
-        sourceName: SOURCE_NAME,
-        sourceUrl: href.startsWith("http") ? href : new URL(href, SOURCE_URL).toString(),
-        tags: ["scraped", "alumni"],
-      });
-    });
-
-    // Don’t spam while testing
-    return items.slice(0, 20);
+function parseArgs(argv) {
+  const args = { dryRun: false };
+  for (let i = 0; i < argv.length; i++) {
+    const arg = argv[i];
+    if (arg === "--tag") args.tag = argv[++i];
+    else if (arg === "--adapter") args.adapter = argv[++i];
+    else if (arg === "--source") args.id = argv[++i];
+    else if (arg === "--region") args.region = argv[++i];
+    else if (arg === "--dry-run") args.dryRun = true;
+    else if (arg === "--out") args.out = argv[++i];
+    else if (arg === "--limit") args.limit = Number(argv[++i]);
+    else if (arg === "--help" || arg === "-h") args.help = true;
   }
+  return args;
+}
 
-  // Fallback: try to find “event-ish” articles/cards
-  $("article, .event, .calendar-item, .tribe-events").each((_, el) => {
-    const a = $(el).find("a").first();
-    const title = a.text().trim();
-    const href = a.attr("href");
-    if (!title || !href) return;
-
-    items.push({
-      title,
-      startTime: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
-      location: "",
-      org: "",
-      sourceName: SOURCE_NAME,
-      sourceUrl: href.startsWith("http") ? href : new URL(href, SOURCE_URL).toString(),
-      tags: ["scraped"],
-    });
-  });
-
-  return items.slice(0, 20);
+function intEnv(name, fallback) {
+  const value = Number(process.env[name]);
+  return Number.isFinite(value) && value > 0 ? value : fallback;
 }
 
 async function main() {
-  must(SOURCE_URL, "SOURCE_URL");
-
-  console.log(`Source type: ${SOURCE_TYPE}`);
-  console.log(`Scraping: ${SOURCE_URL}`);
-  console.log(`Posting to API: ${API_BASE}`);
-
-  // ---- NEW: ICS mode ----
-  if (SOURCE_TYPE === "ics") {
-    const { fetchIcs, normalizeIcsEvents } = require("./sources/ics");
-
-    const icsText = await fetchIcs(SOURCE_URL);
-    const events = normalizeIcsEvents(icsText, {
-      sourceName: SOURCE_NAME,
-      sourceUrl: SOURCE_URL,
-      tags: ["ics"],
-    });
-
-    console.log(`Extracted ${events.length} ICS events`);
-
-    let upserted = 0;
-    for (const ev of events.slice(0, 50)) {
-      try {
-        const result = await postEvent(ev);
-        if (result.upserted) upserted++;
-        console.log(`✅ ${ev.title} (upserted=${result.upserted})`);
-      } catch (e) {
-        console.warn(`⚠️ Failed: ${ev.title}`);
-        console.warn("   message:", e.message);
-        console.warn("   code:", e.code);
-        if (e.response) {
-          console.warn("   status:", e.response.status);
-          console.warn("   data:", typeof e.response.data === "string" ? e.response.data : JSON.stringify(e.response.data));
-        } else {
-          console.warn("   no response received (network/connection/DNS/CORS not relevant in Node)");
-        }
-      }
-    }
-
-    console.log(`Done. Upserted: ${upserted}/${Math.min(events.length, 50)}`);
-    return; // IMPORTANT: don't run HTML scraping after ICS
+  const args = parseArgs(process.argv.slice(2));
+  if (args.help) {
+    process.stdout.write(
+      `${fs.readFileSync(__filename, "utf8").split("\n").slice(3, 22).join("\n").replace(/^ \* ?/gm, "")}\n`
+    );
+    return;
   }
 
-  // ---- Existing HTML mode (your current code) ----
-  const { data: html } = await axios.get(SOURCE_URL, {
-    headers: { "User-Agent": "EvenueScraper/1.0" },
+  const apiBase = process.env.API_BASE || "http://localhost:3000";
+  const windowDays = intEnv("SCRAPE_WINDOW_DAYS", 90);
+  const concurrency = intEnv("SCRAPE_CONCURRENCY", 6);
+  const batchSize = intEnv("SCRAPE_BATCH_SIZE", 200);
+
+  let sources = selectSources({
+    tag: args.tag,
+    adapter: args.adapter,
+    id: args.id,
+    region: args.region,
+  });
+  if (args.limit) sources = sources.slice(0, args.limit);
+
+  if (sources.length === 0) {
+    console.error("No sources matched the given filters.");
+    console.error(
+      `Registry has ${enabledSources().length} enabled and ${deadSources().length} disabled sources.`
+    );
+    process.exitCode = 1;
+    return;
+  }
+
+  console.log(
+    `Evenue scraper: ${sources.length} source(s), window ${windowDays}d, concurrency ${concurrency}`
+  );
+  console.log(`API base: ${apiBase}${args.dryRun ? "  (DRY RUN - nothing will be posted)" : ""}`);
+
+  const fetcher = createFetcher({
+    timeoutMs: intEnv("HTTP_TIMEOUT_MS", 20_000),
+    minHostIntervalMs: intEnv("HTTP_MIN_HOST_MS", 1_000),
   });
 
-  const events = parseEventsFromHtml(html);
-  console.log("Sample extracted event:", events[0]);
-  console.log(`Extracted ${events.length} candidate events`);
+  const startedAt = Date.now();
+  const { results, events, summary } = await harvestAll(sources, fetcher, {
+    concurrency,
+    windowDays,
+    onProgress: (r) => {
+      const status = r.ok ? "ok  " : "FAIL";
+      const detail = r.ok
+        ? `${String(r.validCount).padStart(4)} events (${r.rawCount} raw)`
+        : `${r.error?.code ?? ""} ${r.error?.message ?? ""}`.trim();
+      console.log(`  ${status} ${r.sourceId.padEnd(34)} ${detail}`);
+    },
+  });
 
-  let upserted = 0;
-  for (const ev of events) {
-    if (!isValidEvent(ev)) {
-      console.warn(`⚠️ Skipping invalid event: ${ev.title} | ${ev.startTime} | ${ev.sourceUrl}`);
-      continue;
+  const harvestMs = Date.now() - startedAt;
+  console.log("");
+  console.log(
+    `Harvested ${summary.eventsHarvested} valid events from ${summary.sourcesSucceeded}/${summary.sourcesAttempted} sources in ${(harvestMs / 1000).toFixed(1)}s`
+  );
+
+  const rejectionTotals = {};
+  for (const r of results) {
+    for (const [reason, count] of Object.entries(r.rejected ?? {})) {
+      rejectionTotals[reason] = (rejectionTotals[reason] ?? 0) + count;
     }
-    try {
-      const result = await postEvent(ev);
-      if (result.upserted) upserted++;
-      console.log(`✅ ${ev.title} (upserted=${result.upserted})`);
-    } catch (e) {
-      console.warn(`⚠️ Failed: ${ev.title}`);
-      console.warn("   message:", e.message);
-      console.warn("   code:", e.code);
-      if (e.response) {
-        console.warn("   status:", e.response.status);
-        console.warn("   data:", typeof e.response.data === "string" ? e.response.data : JSON.stringify(e.response.data));
-      } else {
-        console.warn("   no response received (network/connection/DNS/CORS not relevant in Node)");
-      }
+  }
+  if (Object.keys(rejectionTotals).length > 0) {
+    console.log(
+      `Rejected during validation: ${Object.entries(rejectionTotals).map(([k, v]) => `${k}=${v}`).join(", ")}`
+    );
+  }
+  if (summary.sourcesFailed > 0) {
+    console.log(`Failed sources (${summary.sourcesFailed}):`);
+    for (const f of summary.failures) {
+      console.log(`  - ${f.sourceId}: ${f.status ?? f.code ?? "error"} ${f.message}`);
     }
   }
 
-  console.log(`Done. Upserted: ${upserted}/${events.length}`);
+  if (args.out) {
+    fs.writeFileSync(args.out, `${JSON.stringify(events, null, 2)}\n`);
+    console.log(`Wrote ${events.length} events to ${args.out}`);
+  }
+
+  if (args.dryRun) {
+    console.log("Dry run: skipping publish.");
+    return;
+  }
+
+  const publishStart = Date.now();
+  const stats = await publishEvents(events, {
+    apiBase,
+    batchSize,
+    post: (url, body) => axios.post(url, body, { timeout: 120_000 }),
+  });
+  const publishMs = Date.now() - publishStart;
+
+  console.log("");
+  console.log(
+    `Published ${stats.sent} events in ${stats.batches} batches in ${(publishMs / 1000).toFixed(1)}s`
+  );
+  console.log(
+    `  inserted=${stats.inserted}  merged-as-duplicate=${stats.merged}  failed=${stats.failed}`
+  );
+  if (stats.sent > 0) {
+    const rate = ((stats.merged / stats.sent) * 100).toFixed(1);
+    console.log(`  duplicate merge rate: ${rate}% of submitted listings`);
+  }
+  for (const error of stats.errors) {
+    console.error(`  batch@${error.batchStart} failed: ${error.status ?? ""} ${error.message}`);
+  }
+
+  if (stats.errors.length > 0) process.exitCode = 1;
 }
 
-main().catch((e) => {
-  console.error(e);
+main().catch((error) => {
+  console.error("Fatal:", error?.message ?? error);
   process.exit(1);
 });

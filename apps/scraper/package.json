@@ -1,18 +1,27 @@
 {
-  "name": "scraper",
-  "version": "1.0.0",
-  "main": "index.js",
-  "scripts": {
-    "run": "node scraper.js"
-  },
-  "keywords": [],
-  "author": "",
+  "name": "@evenue/scraper",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Evenue campus event scraper: Localist, The Events Calendar, iCalendar and HTML adapters over a verified 40+ source registry.",
+  "main": "scraper.js",
   "license": "ISC",
-  "description": "",
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "scripts": {
+    "start": "node scraper.js",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "coverage": "vitest run --coverage",
+    "verify:sources": "node scripts/verify-sources.js",
+    "registry:summary": "node scripts/registry-summary.js"
+  },
   "dependencies": {
     "axios": "^1.13.5",
     "cheerio": "^1.2.0",
-    "dotenv": "^17.3.1",
-    "ical": "^0.8.0"
+    "dotenv": "^17.3.1"
+  },
+  "devDependencies": {
+    "vitest": "^3.2.4"
   }
 }

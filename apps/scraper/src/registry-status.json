@@ -1,0 +1,2203 @@
+{
+  "generatedBy": "apps/scraper/scripts/verify-sources.js",
+  "generatedAt": "2026-08-08T15:10:37.881Z",
+  "filter": {
+    "tag": null,
+    "adapter": null
+  },
+  "totals": {
+    "registered": 113,
+    "active": 106,
+    "reachable": 106,
+    "unreachable": 0,
+    "knownDead": 7,
+    "revivedKnownDead": 0,
+    "totalItemsSeen": 5404,
+    "byAdapter": {
+      "localist": 48,
+      "ics": 33,
+      "tribe": 24,
+      "html": 1
+    },
+    "institutionsReachable": 82
+  },
+  "sources": [
+    {
+      "id": "dead-ics-gatech",
+      "institution": "Georgia Institute of Technology",
+      "name": "Georgia Tech Campus Calendar",
+      "adapter": "ics",
+      "region": "GA",
+      "tags": [
+        "campus"
+      ],
+      "enabled": false,
+      "deadReason": "HTTP 500 from the origin.",
+      "probeUrl": "https://events.gatech.edu/calendar.ics",
+      "reachable": false,
+      "httpStatus": 500,
+      "itemCount": null,
+      "detail": null,
+      "elapsedMs": 537,
+      "error": "ERR_BAD_RESPONSE: Request failed with status code 500"
+    },
+    {
+      "id": "dead-ics-umich",
+      "institution": "University of Michigan",
+      "name": "U-M Events",
+      "adapter": "ics",
+      "region": "MI",
+      "tags": [
+        "campus"
+      ],
+      "enabled": false,
+      "deadReason": "HTTP 403 - Cloudflare bot challenge. Probably a working Localist install behind a WAF, but not reachable by a non-browser client, so it is not counted.",
+      "probeUrl": "https://events.umich.edu/list.ics",
+      "reachable": false,
+      "httpStatus": 403,
+      "itemCount": null,
+      "detail": null,
+      "elapsedMs": 40,
+      "error": "ERR_BAD_REQUEST: Request failed with status code 403"
+    },
+    {
+      "id": "dead-localist-gmu",
+      "institution": "George Mason University",
+      "name": "George Mason Events",
+      "adapter": "localist",
+      "region": "VA",
+      "tags": [
+        "campus"
+      ],
+      "enabled": false,
+      "deadReason": "HTTP 301 to a Drupal page; not a Localist instance.",
+      "probeUrl": "https://events.gmu.edu/api/2/events?days=1&pp=1",
+      "reachable": false,
+      "httpStatus": 200,
+      "itemCount": null,
+      "detail": "expected JSON, got text/html; charset=UTF-8",
+      "elapsedMs": 136,
+      "error": "expected JSON, got text/html; charset=UTF-8"
+    },
+    {
+      "id": "dead-localist-jmu",
+      "institution": "James Madison University",
+      "name": "JMU Events",
+      "adapter": "localist",
+      "region": "VA",
+      "tags": [
+        "campus"
+      ],
+      "enabled": false,
+      "deadReason": "Returns HTTP 200 with text/html - an ASP.NET app, not Localist. This is exactly why the verifier checks content-type and body shape instead of trusting the status code.",
+      "probeUrl": "https://events.jmu.edu/api/2/events?days=1&pp=1",
+      "reachable": false,
+      "httpStatus": 200,
+      "itemCount": null,
+      "detail": "expected JSON, got text/html",
+      "elapsedMs": 64,
+      "error": "expected JSON, got text/html"
+    },
+    {
+      "id": "dead-localist-uva-main",
+      "institution": "University of Virginia",
+      "name": "UVA Main Campus Calendar",
+      "adapter": "localist",
+      "region": "VA",
+      "tags": [
+        "campus"
+      ],
+      "enabled": false,
+      "deadReason": "TLS handshake aborted (curl exit 35, SSL_ERROR_SYSCALL). DNS resolves but the host refuses the connection from outside the university network.",
+      "probeUrl": "https://calendar.virginia.edu/api/2/events?days=1&pp=1",
+      "reachable": false,
+      "httpStatus": null,
+      "itemCount": null,
+      "detail": null,
+      "elapsedMs": 322,
+      "error": "ECONNRESET: Client network socket disconnected before secure TLS connection was established"
+    },
+    {
+      "id": "dead-localist-vt",
+      "institution": "Virginia Tech",
+      "name": "Virginia Tech Campus Calendar",
+      "adapter": "localist",
+      "region": "VA",
+      "tags": [
+        "campus"
+      ],
+      "enabled": false,
+      "deadReason": "NXDOMAIN - calendar.vt.edu does not resolve. Virginia Tech runs Adobe AEM at events.vt.edu, which has no Localist API.",
+      "probeUrl": "https://calendar.vt.edu/api/2/events?days=1&pp=1",
+      "reachable": false,
+      "httpStatus": null,
+      "itemCount": null,
+      "detail": null,
+      "elapsedMs": 5,
+      "error": "ENOTFOUND: getaddrinfo ENOTFOUND calendar.vt.edu"
+    },
+    {
+      "id": "dead-localist-wm",
+      "institution": "William & Mary",
+      "name": "William & Mary Events",
+      "adapter": "localist",
+      "region": "VA",
+      "tags": [
+        "campus"
+      ],
+      "enabled": false,
+      "deadReason": "HTTP 404 on /api/2/events; not a Localist instance.",
+      "probeUrl": "https://events.wm.edu/api/2/events?days=1&pp=1",
+      "reachable": false,
+      "httpStatus": 404,
+      "itemCount": null,
+      "detail": null,
+      "elapsedMs": 100,
+      "error": "ERR_BAD_REQUEST: Request failed with status code 404"
+    },
+    {
+      "id": "html-uva-alumni",
+      "institution": "University of Virginia",
+      "name": "UVA Alumni Calendar",
+      "adapter": "html",
+      "region": "VA",
+      "tags": [
+        "alumni"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://uvaalumni.org/calendar/",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": null,
+      "detail": "html 150185 bytes",
+      "elapsedMs": 118,
+      "error": null
+    },
+    {
+      "id": "ics-25live-buffalostate-career",
+      "institution": "Buffalo State University",
+      "name": "Buffalo State Career and Professional Education",
+      "adapter": "ics",
+      "region": "NY",
+      "tags": [
+        "career",
+        "job-fair"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://25livepub.collegenet.com/calendars/buffalo-state-career-and-professional-education-events.ics",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 4,
+      "detail": "iCalendar",
+      "elapsedMs": 466,
+      "error": null
+    },
+    {
+      "id": "ics-25live-humboldt-studentlife",
+      "institution": "Cal Poly Humboldt",
+      "name": "Cal Poly Humboldt Student Life",
+      "adapter": "ics",
+      "region": "CA",
+      "tags": [
+        "student-org"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://25livepub.collegenet.com/calendars/hsu-events-calendar-student-life.ics",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 127,
+      "detail": "iCalendar",
+      "elapsedMs": 2693,
+      "error": null
+    },
+    {
+      "id": "ics-25live-mcdaniel-student",
+      "institution": "McDaniel College",
+      "name": "McDaniel Student Events",
+      "adapter": "ics",
+      "region": "MD",
+      "tags": [
+        "student-org"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://25livepub.collegenet.com/calendars/student-events-calendar-5.ics",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 158,
+      "detail": "iCalendar",
+      "elapsedMs": 1731,
+      "error": null
+    },
+    {
+      "id": "ics-25live-neumann-engagement",
+      "institution": "Neumann University",
+      "name": "Neumann Student Engagement",
+      "adapter": "ics",
+      "region": "PA",
+      "tags": [
+        "student-org"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://25livepub.collegenet.com/calendars/student-engagement-calendar.ics",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 114,
+      "detail": "iCalendar",
+      "elapsedMs": 2941,
+      "error": null
+    },
+    {
+      "id": "ics-25live-spscc-academic",
+      "institution": "South Puget Sound Community College",
+      "name": "SPSCC Academic Calendar",
+      "adapter": "ics",
+      "region": "WA",
+      "tags": [
+        "academic"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://25livepub.collegenet.com/calendars/spscc-academic-calendar.ics",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 51,
+      "detail": "iCalendar",
+      "elapsedMs": 759,
+      "error": null
+    },
+    {
+      "id": "ics-25live-ucmo-student",
+      "institution": "University of Central Missouri",
+      "name": "UCM Student Events",
+      "adapter": "ics",
+      "region": "MO",
+      "tags": [
+        "student-org"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://25livepub.collegenet.com/calendars/ucmo-comprehensive-calendar-student-events-calendar.ics",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 153,
+      "detail": "iCalendar",
+      "elapsedMs": 2000,
+      "error": null
+    },
+    {
+      "id": "ics-career-alabama",
+      "institution": "University of Alabama",
+      "name": "UA Career Center",
+      "adapter": "ics",
+      "region": "AL",
+      "tags": [
+        "career",
+        "job-fair"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://calendar.ua.edu/department/career_center/calendar.ics",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 49,
+      "detail": "iCalendar",
+      "elapsedMs": 279,
+      "error": null
+    },
+    {
+      "id": "ics-career-bgsu",
+      "institution": "Bowling Green State University",
+      "name": "BGSU Kuhlin Hub for Career Design",
+      "adapter": "ics",
+      "region": "OH",
+      "tags": [
+        "career",
+        "job-fair"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://events.bgsu.edu/group/kuhlin_hub/calendar.ics",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 2,
+      "detail": "iCalendar",
+      "elapsedMs": 180,
+      "error": null
+    },
+    {
+      "id": "ics-career-boisestate",
+      "institution": "Boise State University",
+      "name": "Boise State Career Services",
+      "adapter": "ics",
+      "region": "ID",
+      "tags": [
+        "career",
+        "job-fair"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://events.boisestate.edu/group/career-services/calendar.ics",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 1,
+      "detail": "iCalendar",
+      "elapsedMs": 110,
+      "error": null
+    },
+    {
+      "id": "ics-career-cuboulder",
+      "institution": "University of Colorado Boulder",
+      "name": "CU Boulder Career Services",
+      "adapter": "ics",
+      "region": "CO",
+      "tags": [
+        "career",
+        "job-fair"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://calendar.colorado.edu/group/career_services/calendar.ics",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 69,
+      "detail": "iCalendar",
+      "elapsedMs": 73,
+      "error": null
+    },
+    {
+      "id": "ics-career-fsu",
+      "institution": "Florida State University",
+      "name": "FSU Career Center",
+      "adapter": "ics",
+      "region": "FL",
+      "tags": [
+        "career",
+        "job-fair"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://calendar.fsu.edu/department/career_center/calendar.ics",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 4,
+      "detail": "iCalendar",
+      "elapsedMs": 40,
+      "error": null
+    },
+    {
+      "id": "ics-career-geneseo",
+      "institution": "SUNY Geneseo",
+      "name": "Geneseo Career Design Center",
+      "adapter": "ics",
+      "region": "NY",
+      "tags": [
+        "career",
+        "job-fair"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://events.geneseo.edu/group/office_of_career_development/calendar.ics",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 3,
+      "detail": "iCalendar",
+      "elapsedMs": 261,
+      "error": null
+    },
+    {
+      "id": "ics-career-gsu-ays",
+      "institution": "Georgia State University",
+      "name": "GSU Andrew Young School Career Services",
+      "adapter": "ics",
+      "region": "GA",
+      "tags": [
+        "career",
+        "job-fair"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://calendar.gsu.edu/department/career_services_andrew_young_school_of_policy_studies/calendar.ics",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 1,
+      "detail": "iCalendar",
+      "elapsedMs": 53,
+      "error": null
+    },
+    {
+      "id": "ics-career-mtu",
+      "institution": "Michigan Technological University",
+      "name": "Michigan Tech Career Services",
+      "adapter": "ics",
+      "region": "MI",
+      "tags": [
+        "career",
+        "job-fair"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://events.mtu.edu/department/career_services/calendar.ics",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 18,
+      "detail": "iCalendar",
+      "elapsedMs": 230,
+      "error": null
+    },
+    {
+      "id": "ics-career-niu",
+      "institution": "Northern Illinois University",
+      "name": "NIU Career Services",
+      "adapter": "ics",
+      "region": "IL",
+      "tags": [
+        "career",
+        "job-fair"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://calendar.niu.edu/department/career_services/calendar.ics",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 30,
+      "detail": "iCalendar",
+      "elapsedMs": 465,
+      "error": null
+    },
+    {
+      "id": "ics-career-oregonstate",
+      "institution": "Oregon State University",
+      "name": "OSU Career Development Center",
+      "adapter": "ics",
+      "region": "OR",
+      "tags": [
+        "career",
+        "job-fair"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://events.oregonstate.edu/department/career_development_center/calendar.ics",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 19,
+      "detail": "iCalendar",
+      "elapsedMs": 142,
+      "error": null
+    },
+    {
+      "id": "ics-career-oswego",
+      "institution": "SUNY Oswego",
+      "name": "Oswego Career Services",
+      "adapter": "ics",
+      "region": "NY",
+      "tags": [
+        "career",
+        "job-fair"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://calendar.oswego.edu/group/career_services/calendar.ics",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 1,
+      "detail": "iCalendar",
+      "elapsedMs": 223,
+      "error": null
+    },
+    {
+      "id": "ics-career-sjsu",
+      "institution": "San Jose State University",
+      "name": "SJSU Career Center",
+      "adapter": "ics",
+      "region": "CA",
+      "tags": [
+        "career",
+        "job-fair"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://events.sjsu.edu/department/career_center/calendar.ics",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 1,
+      "detail": "iCalendar",
+      "elapsedMs": 203,
+      "error": null
+    },
+    {
+      "id": "ics-career-suffolk",
+      "institution": "Suffolk University",
+      "name": "Suffolk Center for Career Equity",
+      "adapter": "ics",
+      "region": "MA",
+      "tags": [
+        "career",
+        "job-fair"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://events.suffolk.edu/department/center_for_career_equity_development_and_success/calendar.ics",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 1,
+      "detail": "iCalendar",
+      "elapsedMs": 159,
+      "error": null
+    },
+    {
+      "id": "ics-career-uga",
+      "institution": "University of Georgia",
+      "name": "UGA Career Center",
+      "adapter": "ics",
+      "region": "GA",
+      "tags": [
+        "career",
+        "job-fair"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://calendar.uga.edu/group/career_center/calendar.ics",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 52,
+      "detail": "iCalendar",
+      "elapsedMs": 77,
+      "error": null
+    },
+    {
+      "id": "ics-career-unr",
+      "institution": "University of Nevada, Reno",
+      "name": "UNR Career and Corporate Outreach",
+      "adapter": "ics",
+      "region": "NV",
+      "tags": [
+        "career",
+        "job-fair"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://events.unr.edu/group/career-and-corporate-outreach-center/calendar.ics",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 7,
+      "detail": "iCalendar",
+      "elapsedMs": 247,
+      "error": null
+    },
+    {
+      "id": "ics-career-uri",
+      "institution": "University of Rhode Island",
+      "name": "URI Center for Career and Experiential Education",
+      "adapter": "ics",
+      "region": "RI",
+      "tags": [
+        "career",
+        "job-fair"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://events.uri.edu/group/ccee/calendar.ics",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 6,
+      "detail": "iCalendar",
+      "elapsedMs": 271,
+      "error": null
+    },
+    {
+      "id": "ics-csusb",
+      "institution": "California State University, San Bernardino",
+      "name": "CSUSB University Calendar",
+      "adapter": "ics",
+      "region": "CA",
+      "tags": [
+        "campus"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://www.csusb.edu/university-calendar/subscribe/university-calendar-events-feed.ics",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 1130,
+      "detail": "iCalendar",
+      "elapsedMs": 81,
+      "error": null
+    },
+    {
+      "id": "ics-iu-livewhale",
+      "institution": "Indiana University",
+      "name": "IU Events (LiveWhale)",
+      "adapter": "ics",
+      "region": "IN",
+      "tags": [
+        "campus"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://events.iu.edu/live/ical/events",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 851,
+      "detail": "iCalendar",
+      "elapsedMs": 170,
+      "error": null
+    },
+    {
+      "id": "ics-northwestern-planitpurple",
+      "institution": "Northwestern University",
+      "name": "Northwestern PlanItPurple",
+      "adapter": "ics",
+      "region": "IL",
+      "tags": [
+        "campus"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://planitpurple.northwestern.edu/feed/ical/1426",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 108,
+      "detail": "iCalendar",
+      "elapsedMs": 159,
+      "error": null
+    },
+    {
+      "id": "ics-trumba-cedarville",
+      "institution": "Cedarville University",
+      "name": "Cedarville Events",
+      "adapter": "ics",
+      "region": "OH",
+      "tags": [
+        "campus"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://www.trumba.com/calendars/cedarville.ics",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 200,
+      "detail": "iCalendar",
+      "elapsedMs": 2390,
+      "error": null
+    },
+    {
+      "id": "ics-trumba-isu",
+      "institution": "Idaho State University",
+      "name": "Idaho State Event Calendar",
+      "adapter": "ics",
+      "region": "ID",
+      "tags": [
+        "campus"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://www.trumba.com/calendars/isu_event_calendar.ics",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 111,
+      "detail": "iCalendar",
+      "elapsedMs": 2911,
+      "error": null
+    },
+    {
+      "id": "ics-trumba-sacstate",
+      "institution": "California State University, Sacramento",
+      "name": "Sacramento State Events",
+      "adapter": "ics",
+      "region": "CA",
+      "tags": [
+        "campus"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://www.trumba.com/calendars/sacramento-state-events.ics",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 200,
+      "detail": "iCalendar",
+      "elapsedMs": 1799,
+      "error": null
+    },
+    {
+      "id": "ics-trumba-tufts",
+      "institution": "Tufts University",
+      "name": "Tufts Events",
+      "adapter": "ics",
+      "region": "MA",
+      "tags": [
+        "campus"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://www.trumba.com/calendars/tufts.ics",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 92,
+      "detail": "iCalendar",
+      "elapsedMs": 3457,
+      "error": null
+    },
+    {
+      "id": "ics-trumba-uidaho-career",
+      "institution": "University of Idaho",
+      "name": "U Idaho Career Center",
+      "adapter": "ics",
+      "region": "ID",
+      "tags": [
+        "career",
+        "job-fair"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://www.trumba.com/calendars/student-affairs-career-center.ics",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 9,
+      "detail": "iCalendar",
+      "elapsedMs": 3947,
+      "error": null
+    },
+    {
+      "id": "ics-trumba-utah",
+      "institution": "University of Utah",
+      "name": "University of Utah Events",
+      "adapter": "ics",
+      "region": "UT",
+      "tags": [
+        "campus"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://www.trumba.com/calendars/university-of-utah.ics",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 370,
+      "detail": "iCalendar",
+      "elapsedMs": 1268,
+      "error": null
+    },
+    {
+      "id": "ics-trumba-uw-campus",
+      "institution": "University of Washington",
+      "name": "UW Seattle Campus Events",
+      "adapter": "ics",
+      "region": "WA",
+      "tags": [
+        "campus"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://www.trumba.com/calendars/sea_campus.ics",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 700,
+      "detail": "iCalendar",
+      "elapsedMs": 602,
+      "error": null
+    },
+    {
+      "id": "ics-trumba-uw-it",
+      "institution": "University of Washington",
+      "name": "UW-IT Events",
+      "adapter": "ics",
+      "region": "WA",
+      "tags": [
+        "campus"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://www.trumba.com/calendars/sea_uwit.ics",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 686,
+      "detail": "iCalendar",
+      "elapsedMs": 4175,
+      "error": null
+    },
+    {
+      "id": "localist-alabama",
+      "institution": "University of Alabama",
+      "name": "UA Campus Calendar",
+      "adapter": "localist",
+      "region": "AL",
+      "tags": [
+        "campus"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://calendar.ua.edu/api/2/events?days=1&pp=1",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 1,
+      "detail": "localist api/2/events",
+      "elapsedMs": 80,
+      "error": null
+    },
+    {
+      "id": "localist-appstate",
+      "institution": "Appalachian State University",
+      "name": "App State Campus Calendar",
+      "adapter": "localist",
+      "region": "NC",
+      "tags": [
+        "campus"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://calendar.appstate.edu/api/2/events?days=1&pp=1",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 0,
+      "detail": "localist api/2/events",
+      "elapsedMs": 231,
+      "error": null
+    },
+    {
+      "id": "localist-bgsu",
+      "institution": "Bowling Green State University",
+      "name": "BGSU Events",
+      "adapter": "localist",
+      "region": "OH",
+      "tags": [
+        "campus"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://events.bgsu.edu/api/2/events?days=1&pp=1",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 1,
+      "detail": "localist api/2/events",
+      "elapsedMs": 53,
+      "error": null
+    },
+    {
+      "id": "localist-boisestate",
+      "institution": "Boise State University",
+      "name": "Boise State Events",
+      "adapter": "localist",
+      "region": "ID",
+      "tags": [
+        "campus"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://events.boisestate.edu/api/2/events?days=1&pp=1",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 1,
+      "detail": "localist api/2/events",
+      "elapsedMs": 58,
+      "error": null
+    },
+    {
+      "id": "localist-colorado",
+      "institution": "University of Colorado Boulder",
+      "name": "CU Boulder Campus Calendar",
+      "adapter": "localist",
+      "region": "CO",
+      "tags": [
+        "campus"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://calendar.colorado.edu/api/2/events?days=1&pp=1",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 1,
+      "detail": "localist api/2/events",
+      "elapsedMs": 386,
+      "error": null
+    },
+    {
+      "id": "localist-cornell",
+      "institution": "Cornell University",
+      "name": "Cornell Events",
+      "adapter": "localist",
+      "region": "NY",
+      "tags": [
+        "campus"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://events.cornell.edu/api/2/events?days=1&pp=1",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 1,
+      "detail": "localist api/2/events",
+      "elapsedMs": 186,
+      "error": null
+    },
+    {
+      "id": "localist-cudenver",
+      "institution": "University of Colorado Denver",
+      "name": "CU Denver Events",
+      "adapter": "localist",
+      "region": "CO",
+      "tags": [
+        "campus"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://ucdenver.enterprise.localist.com/api/2/events?days=1&pp=1",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 0,
+      "detail": "localist api/2/events",
+      "elapsedMs": 98,
+      "error": null
+    },
+    {
+      "id": "localist-ecu",
+      "institution": "East Carolina University",
+      "name": "ECU Campus Calendar",
+      "adapter": "localist",
+      "region": "NC",
+      "tags": [
+        "campus"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://calendar.ecu.edu/api/2/events?days=1&pp=1",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 0,
+      "detail": "localist api/2/events",
+      "elapsedMs": 49,
+      "error": null
+    },
+    {
+      "id": "localist-fau",
+      "institution": "Florida Atlantic University",
+      "name": "FAU Campus Calendar",
+      "adapter": "localist",
+      "region": "FL",
+      "tags": [
+        "campus"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://calendar.fau.edu/api/2/events?days=1&pp=1",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 1,
+      "detail": "localist api/2/events",
+      "elapsedMs": 214,
+      "error": null
+    },
+    {
+      "id": "localist-fsu",
+      "institution": "Florida State University",
+      "name": "FSU Campus Calendar",
+      "adapter": "localist",
+      "region": "FL",
+      "tags": [
+        "campus"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://calendar.fsu.edu/api/2/events?days=1&pp=1",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 1,
+      "detail": "localist api/2/events",
+      "elapsedMs": 166,
+      "error": null
+    },
+    {
+      "id": "localist-geneseo",
+      "institution": "SUNY Geneseo",
+      "name": "Geneseo Events",
+      "adapter": "localist",
+      "region": "NY",
+      "tags": [
+        "campus"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://events.geneseo.edu/api/2/events?days=1&pp=1",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 0,
+      "detail": "localist api/2/events",
+      "elapsedMs": 151,
+      "error": null
+    },
+    {
+      "id": "localist-gsu",
+      "institution": "Georgia State University",
+      "name": "Georgia State Campus Calendar",
+      "adapter": "localist",
+      "region": "GA",
+      "tags": [
+        "campus"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://calendar.gsu.edu/api/2/events?days=1&pp=1",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 1,
+      "detail": "localist api/2/events",
+      "elapsedMs": 64,
+      "error": null
+    },
+    {
+      "id": "localist-gwu",
+      "institution": "George Washington University",
+      "name": "GW Campus Calendar",
+      "adapter": "localist",
+      "region": "DC",
+      "tags": [
+        "campus"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://calendar.gwu.edu/api/2/events?days=1&pp=1",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 1,
+      "detail": "localist api/2/events",
+      "elapsedMs": 111,
+      "error": null
+    },
+    {
+      "id": "localist-hope",
+      "institution": "Hope College",
+      "name": "Hope College Calendar",
+      "adapter": "localist",
+      "region": "MI",
+      "tags": [
+        "campus"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://calendar.hope.edu/api/2/events?days=1&pp=1",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 0,
+      "detail": "localist api/2/events",
+      "elapsedMs": 214,
+      "error": null
+    },
+    {
+      "id": "localist-howard",
+      "institution": "Howard University",
+      "name": "Howard Events",
+      "adapter": "localist",
+      "region": "DC",
+      "tags": [
+        "campus"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://events.howard.edu/api/2/events?days=1&pp=1",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 0,
+      "detail": "localist api/2/events",
+      "elapsedMs": 114,
+      "error": null
+    },
+    {
+      "id": "localist-kstate",
+      "institution": "Kansas State University",
+      "name": "K-State Events",
+      "adapter": "localist",
+      "region": "KS",
+      "tags": [
+        "campus"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://events.k-state.edu/api/2/events?days=1&pp=1",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 1,
+      "detail": "localist api/2/events",
+      "elapsedMs": 280,
+      "error": null
+    },
+    {
+      "id": "localist-ku",
+      "institution": "University of Kansas",
+      "name": "KU Campus Calendar",
+      "adapter": "localist",
+      "region": "KS",
+      "tags": [
+        "campus"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://calendar.ku.edu/api/2/events?days=1&pp=1",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 0,
+      "detail": "localist api/2/events",
+      "elapsedMs": 46,
+      "error": null
+    },
+    {
+      "id": "localist-lmu",
+      "institution": "Loyola Marymount University",
+      "name": "LMU Campus Calendar",
+      "adapter": "localist",
+      "region": "CA",
+      "tags": [
+        "campus"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://cal.lmu.edu/api/2/events?days=1&pp=1",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 0,
+      "detail": "localist api/2/events",
+      "elapsedMs": 65,
+      "error": null
+    },
+    {
+      "id": "localist-miami",
+      "institution": "University of Miami",
+      "name": "Miami Events",
+      "adapter": "localist",
+      "region": "FL",
+      "tags": [
+        "campus"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://events.miami.edu/api/2/events?days=1&pp=1",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 1,
+      "detail": "localist api/2/events",
+      "elapsedMs": 239,
+      "error": null
+    },
+    {
+      "id": "localist-miamioh",
+      "institution": "Miami University (Ohio)",
+      "name": "Miami OH Events",
+      "adapter": "localist",
+      "region": "OH",
+      "tags": [
+        "campus"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://events.miamioh.edu/api/2/events?days=1&pp=1",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 1,
+      "detail": "localist api/2/events",
+      "elapsedMs": 275,
+      "error": null
+    },
+    {
+      "id": "localist-mit",
+      "institution": "Massachusetts Institute of Technology",
+      "name": "MIT Campus Calendar",
+      "adapter": "localist",
+      "region": "MA",
+      "tags": [
+        "campus"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://calendar.mit.edu/api/2/events?days=1&pp=1",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 1,
+      "detail": "localist api/2/events",
+      "elapsedMs": 376,
+      "error": null
+    },
+    {
+      "id": "localist-mtu",
+      "institution": "Michigan Technological University",
+      "name": "Michigan Tech Events",
+      "adapter": "localist",
+      "region": "MI",
+      "tags": [
+        "campus"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://events.mtu.edu/api/2/events?days=1&pp=1",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 1,
+      "detail": "localist api/2/events",
+      "elapsedMs": 62,
+      "error": null
+    },
+    {
+      "id": "localist-ncsu",
+      "institution": "North Carolina State University",
+      "name": "NC State Campus Calendar",
+      "adapter": "localist",
+      "region": "NC",
+      "tags": [
+        "campus"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://calendar.ncsu.edu/api/2/events?days=1&pp=1",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 1,
+      "detail": "localist api/2/events",
+      "elapsedMs": 57,
+      "error": null
+    },
+    {
+      "id": "localist-niu",
+      "institution": "Northern Illinois University",
+      "name": "NIU Campus Calendar",
+      "adapter": "localist",
+      "region": "IL",
+      "tags": [
+        "campus"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://calendar.niu.edu/api/2/events?days=1&pp=1",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 1,
+      "detail": "localist api/2/events",
+      "elapsedMs": 298,
+      "error": null
+    },
+    {
+      "id": "localist-northeastern",
+      "institution": "Northeastern University",
+      "name": "Northeastern Campus Calendar",
+      "adapter": "localist",
+      "region": "MA",
+      "tags": [
+        "campus"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://calendar.northeastern.edu/api/2/events?days=1&pp=1",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 1,
+      "detail": "localist api/2/events",
+      "elapsedMs": 1917,
+      "error": null
+    },
+    {
+      "id": "localist-oregonstate",
+      "institution": "Oregon State University",
+      "name": "Oregon State Events",
+      "adapter": "localist",
+      "region": "OR",
+      "tags": [
+        "campus"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://events.oregonstate.edu/api/2/events?days=1&pp=1",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 1,
+      "detail": "localist api/2/events",
+      "elapsedMs": 530,
+      "error": null
+    },
+    {
+      "id": "localist-oswego",
+      "institution": "SUNY Oswego",
+      "name": "Oswego Campus Calendar",
+      "adapter": "localist",
+      "region": "NY",
+      "tags": [
+        "campus"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://calendar.oswego.edu/api/2/events?days=1&pp=1",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 1,
+      "detail": "localist api/2/events",
+      "elapsedMs": 205,
+      "error": null
+    },
+    {
+      "id": "localist-pitt",
+      "institution": "University of Pittsburgh",
+      "name": "Pitt Campus Calendar",
+      "adapter": "localist",
+      "region": "PA",
+      "tags": [
+        "campus"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://calendar.pitt.edu/api/2/events?days=1&pp=1",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 1,
+      "detail": "localist api/2/events",
+      "elapsedMs": 445,
+      "error": null
+    },
+    {
+      "id": "localist-purdue",
+      "institution": "Purdue University",
+      "name": "Purdue Events",
+      "adapter": "localist",
+      "region": "IN",
+      "tags": [
+        "campus"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://events.purdue.edu/api/2/events?days=1&pp=1",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 1,
+      "detail": "localist api/2/events",
+      "elapsedMs": 205,
+      "error": null
+    },
+    {
+      "id": "localist-rochester",
+      "institution": "University of Rochester",
+      "name": "Rochester Events",
+      "adapter": "localist",
+      "region": "NY",
+      "tags": [
+        "campus"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://events.rochester.edu/api/2/events?days=1&pp=1",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 1,
+      "detail": "localist api/2/events",
+      "elapsedMs": 189,
+      "error": null
+    },
+    {
+      "id": "localist-sjsu",
+      "institution": "San Jose State University",
+      "name": "SJSU Events",
+      "adapter": "localist",
+      "region": "CA",
+      "tags": [
+        "campus"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://events.sjsu.edu/api/2/events?days=1&pp=1",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 1,
+      "detail": "localist api/2/events",
+      "elapsedMs": 156,
+      "error": null
+    },
+    {
+      "id": "localist-suffolk",
+      "institution": "Suffolk University",
+      "name": "Suffolk Events",
+      "adapter": "localist",
+      "region": "MA",
+      "tags": [
+        "campus"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://events.suffolk.edu/api/2/events?days=1&pp=1",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 0,
+      "detail": "localist api/2/events",
+      "elapsedMs": 105,
+      "error": null
+    },
+    {
+      "id": "localist-syracuse",
+      "institution": "Syracuse University",
+      "name": "Syracuse Events",
+      "adapter": "localist",
+      "region": "NY",
+      "tags": [
+        "campus"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://events.syracuse.edu/api/2/events?days=1&pp=1",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 1,
+      "detail": "localist api/2/events",
+      "elapsedMs": 290,
+      "error": null
+    },
+    {
+      "id": "localist-towson",
+      "institution": "Towson University",
+      "name": "Towson Events",
+      "adapter": "localist",
+      "region": "MD",
+      "tags": [
+        "campus"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://events.towson.edu/api/2/events?days=1&pp=1",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 0,
+      "detail": "localist api/2/events",
+      "elapsedMs": 122,
+      "error": null
+    },
+    {
+      "id": "localist-ucsf",
+      "institution": "University of California San Francisco",
+      "name": "UCSF Campus Calendar",
+      "adapter": "localist",
+      "region": "CA",
+      "tags": [
+        "campus"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://calendar.ucsf.edu/api/2/events?days=1&pp=1",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 0,
+      "detail": "localist api/2/events",
+      "elapsedMs": 426,
+      "error": null
+    },
+    {
+      "id": "localist-udel",
+      "institution": "University of Delaware",
+      "name": "UDel Events",
+      "adapter": "localist",
+      "region": "DE",
+      "tags": [
+        "campus"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://events.udel.edu/api/2/events?days=1&pp=1",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 1,
+      "detail": "localist api/2/events",
+      "elapsedMs": 131,
+      "error": null
+    },
+    {
+      "id": "localist-uga",
+      "institution": "University of Georgia",
+      "name": "UGA Campus Calendar",
+      "adapter": "localist",
+      "region": "GA",
+      "tags": [
+        "campus"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://calendar.uga.edu/api/2/events?days=1&pp=1",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 1,
+      "detail": "localist api/2/events",
+      "elapsedMs": 71,
+      "error": null
+    },
+    {
+      "id": "localist-umass",
+      "institution": "University of Massachusetts Amherst",
+      "name": "UMass Amherst Events",
+      "adapter": "localist",
+      "region": "MA",
+      "tags": [
+        "campus"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://events.umass.edu/api/2/events?days=1&pp=1",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 1,
+      "detail": "localist api/2/events",
+      "elapsedMs": 74,
+      "error": null
+    },
+    {
+      "id": "localist-unc",
+      "institution": "University of North Carolina at Chapel Hill",
+      "name": "UNC Campus Calendar",
+      "adapter": "localist",
+      "region": "NC",
+      "tags": [
+        "campus",
+        "career"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://calendar.unc.edu/api/2/events?days=1&pp=1",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 1,
+      "detail": "localist api/2/events",
+      "elapsedMs": 205,
+      "error": null
+    },
+    {
+      "id": "localist-unr",
+      "institution": "University of Nevada, Reno",
+      "name": "UNR Events",
+      "adapter": "localist",
+      "region": "NV",
+      "tags": [
+        "campus"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://events.unr.edu/api/2/events?days=1&pp=1",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 1,
+      "detail": "localist api/2/events",
+      "elapsedMs": 59,
+      "error": null
+    },
+    {
+      "id": "localist-uri",
+      "institution": "University of Rhode Island",
+      "name": "URI Events",
+      "adapter": "localist",
+      "region": "RI",
+      "tags": [
+        "campus"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://events.uri.edu/api/2/events?days=1&pp=1",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 1,
+      "detail": "localist api/2/events",
+      "elapsedMs": 67,
+      "error": null
+    },
+    {
+      "id": "localist-usc",
+      "institution": "University of Southern California",
+      "name": "USC Campus Calendar",
+      "adapter": "localist",
+      "region": "CA",
+      "tags": [
+        "campus"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://calendar.usc.edu/api/2/events?days=1&pp=1",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 0,
+      "detail": "localist api/2/events",
+      "elapsedMs": 341,
+      "error": null
+    },
+    {
+      "id": "localist-utexas",
+      "institution": "University of Texas at Austin",
+      "name": "UT Austin Campus Calendar",
+      "adapter": "localist",
+      "region": "TX",
+      "tags": [
+        "campus",
+        "student-org"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://calendar.utexas.edu/api/2/events?days=1&pp=1",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 1,
+      "detail": "localist api/2/events",
+      "elapsedMs": 140,
+      "error": null
+    },
+    {
+      "id": "localist-uva-mcintire",
+      "institution": "University of Virginia",
+      "name": "UVA McIntire School of Commerce",
+      "adapter": "localist",
+      "region": "VA",
+      "tags": [
+        "campus",
+        "student-org",
+        "career"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://events.mcintire.virginia.edu/api/2/events?days=1&pp=1",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 0,
+      "detail": "localist api/2/events",
+      "elapsedMs": 102,
+      "error": null
+    },
+    {
+      "id": "localist-vcu",
+      "institution": "Virginia Commonwealth University",
+      "name": "VCU Campus Calendar",
+      "adapter": "localist",
+      "region": "VA",
+      "tags": [
+        "campus",
+        "student-org",
+        "career"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://calendar.vcu.edu/api/2/events?days=1&pp=1",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 0,
+      "detail": "localist api/2/events",
+      "elapsedMs": 150,
+      "error": null
+    },
+    {
+      "id": "localist-wfu",
+      "institution": "Wake Forest University",
+      "name": "Wake Forest Events",
+      "adapter": "localist",
+      "region": "NC",
+      "tags": [
+        "campus"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://events.wfu.edu/api/2/events?days=1&pp=1",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 1,
+      "detail": "localist api/2/events",
+      "elapsedMs": 362,
+      "error": null
+    },
+    {
+      "id": "localist-whitman",
+      "institution": "Whitman College",
+      "name": "Whitman Campus Calendar",
+      "adapter": "localist",
+      "region": "WA",
+      "tags": [
+        "campus"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://calendar.whitman.edu/api/2/events?days=1&pp=1",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 1,
+      "detail": "localist api/2/events",
+      "elapsedMs": 57,
+      "error": null
+    },
+    {
+      "id": "localist-yale",
+      "institution": "Yale University",
+      "name": "Yale Events",
+      "adapter": "localist",
+      "region": "CT",
+      "tags": [
+        "campus"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://events.yale.edu/api/2/events?days=1&pp=1",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 1,
+      "detail": "localist api/2/events",
+      "elapsedMs": 189,
+      "error": null
+    },
+    {
+      "id": "tribe-antioch",
+      "institution": "Antioch University",
+      "name": "Antioch Events",
+      "adapter": "tribe",
+      "region": "OH",
+      "tags": [
+        "campus"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://www.antioch.edu/wp-json/tribe/events/v1/events?per_page=1",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 1,
+      "detail": "tribe rest, total=11",
+      "elapsedMs": 54,
+      "error": null
+    },
+    {
+      "id": "tribe-carsonnewman",
+      "institution": "Carson-Newman University",
+      "name": "Carson-Newman Events",
+      "adapter": "tribe",
+      "region": "TN",
+      "tags": [
+        "campus"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://www.cn.edu/wp-json/tribe/events/v1/events?per_page=1",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 1,
+      "detail": "tribe rest, total=184",
+      "elapsedMs": 131,
+      "error": null
+    },
+    {
+      "id": "tribe-earlham",
+      "institution": "Earlham College",
+      "name": "Earlham Events",
+      "adapter": "tribe",
+      "region": "IN",
+      "tags": [
+        "campus"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://www.earlham.edu/wp-json/tribe/events/v1/events?per_page=1",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 1,
+      "detail": "tribe rest, total=5",
+      "elapsedMs": 215,
+      "error": null
+    },
+    {
+      "id": "tribe-ecsu",
+      "institution": "Elizabeth City State University",
+      "name": "ECSU Events",
+      "adapter": "tribe",
+      "region": "NC",
+      "tags": [
+        "campus"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://www.ecsu.edu/wp-json/tribe/events/v1/events?per_page=1",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 1,
+      "detail": "tribe rest, total=7",
+      "elapsedMs": 89,
+      "error": null
+    },
+    {
+      "id": "tribe-elmhurst",
+      "institution": "Elmhurst University",
+      "name": "Elmhurst Events",
+      "adapter": "tribe",
+      "region": "IL",
+      "tags": [
+        "campus"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://www.elmhurst.edu/wp-json/tribe/events/v1/events?per_page=1",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 1,
+      "detail": "tribe rest, total=25",
+      "elapsedMs": 153,
+      "error": null
+    },
+    {
+      "id": "tribe-findlay",
+      "institution": "University of Findlay",
+      "name": "Findlay Events",
+      "adapter": "tribe",
+      "region": "OH",
+      "tags": [
+        "campus"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://www.findlay.edu/wp-json/tribe/events/v1/events?per_page=1",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 1,
+      "detail": "tribe rest, total=428",
+      "elapsedMs": 52,
+      "error": null
+    },
+    {
+      "id": "tribe-illinoisstate",
+      "institution": "Illinois State University",
+      "name": "Illinois State Events",
+      "adapter": "tribe",
+      "region": "IL",
+      "tags": [
+        "campus",
+        "career"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://events.illinoisstate.edu/wp-json/tribe/events/v1/events?per_page=1",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 1,
+      "detail": "tribe rest, total=762",
+      "elapsedMs": 1133,
+      "error": null
+    },
+    {
+      "id": "tribe-luther",
+      "institution": "Luther College",
+      "name": "Luther College Events",
+      "adapter": "tribe",
+      "region": "IA",
+      "tags": [
+        "campus",
+        "career"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://www.luther.edu/wp-json/tribe/events/v1/events?per_page=1",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 1,
+      "detail": "tribe rest, total=280",
+      "elapsedMs": 56,
+      "error": null
+    },
+    {
+      "id": "tribe-manchester",
+      "institution": "Manchester University",
+      "name": "Manchester Events",
+      "adapter": "tribe",
+      "region": "IN",
+      "tags": [
+        "campus"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://www.manchester.edu/wp-json/tribe/events/v1/events?per_page=1",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 1,
+      "detail": "tribe rest, total=61",
+      "elapsedMs": 932,
+      "error": null
+    },
+    {
+      "id": "tribe-maryville",
+      "institution": "Maryville College",
+      "name": "Maryville College Events",
+      "adapter": "tribe",
+      "region": "TN",
+      "tags": [
+        "campus"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://www.maryvillecollege.edu/wp-json/tribe/events/v1/events?per_page=1",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 1,
+      "detail": "tribe rest, total=349",
+      "elapsedMs": 1287,
+      "error": null
+    },
+    {
+      "id": "tribe-mcmurry",
+      "institution": "McMurry University",
+      "name": "McMurry Events",
+      "adapter": "tribe",
+      "region": "TX",
+      "tags": [
+        "campus"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://www.mcm.edu/wp-json/tribe/events/v1/events?per_page=1",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 1,
+      "detail": "tribe rest, total=27",
+      "elapsedMs": 781,
+      "error": null
+    },
+    {
+      "id": "tribe-ncsu-cals",
+      "institution": "North Carolina State University",
+      "name": "NC State College of Agriculture and Life Sciences",
+      "adapter": "tribe",
+      "region": "NC",
+      "tags": [
+        "campus"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://cals.ncsu.edu/wp-json/tribe/events/v1/events?per_page=1",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 1,
+      "detail": "tribe rest, total=53",
+      "elapsedMs": 1117,
+      "error": null
+    },
+    {
+      "id": "tribe-ncsu-ced",
+      "institution": "North Carolina State University",
+      "name": "NC State College of Education",
+      "adapter": "tribe",
+      "region": "NC",
+      "tags": [
+        "campus"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://ced.ncsu.edu/wp-json/tribe/events/v1/events?per_page=1",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 1,
+      "detail": "tribe rest, total=23",
+      "elapsedMs": 196,
+      "error": null
+    },
+    {
+      "id": "tribe-ncsu-grad",
+      "institution": "North Carolina State University",
+      "name": "NC State Graduate School",
+      "adapter": "tribe",
+      "region": "NC",
+      "tags": [
+        "campus"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://grad.ncsu.edu/wp-json/tribe/events/v1/events?per_page=1",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 1,
+      "detail": "tribe rest, total=17",
+      "elapsedMs": 820,
+      "error": null
+    },
+    {
+      "id": "tribe-nmhu",
+      "institution": "New Mexico Highlands University",
+      "name": "NMHU Events",
+      "adapter": "tribe",
+      "region": "NM",
+      "tags": [
+        "campus"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://www.nmhu.edu/wp-json/tribe/events/v1/events?per_page=1",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 1,
+      "detail": "tribe rest, total=23",
+      "elapsedMs": 54,
+      "error": null
+    },
+    {
+      "id": "tribe-pvamu",
+      "institution": "Prairie View A&M University",
+      "name": "Prairie View A&M Events",
+      "adapter": "tribe",
+      "region": "TX",
+      "tags": [
+        "campus"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://www.pvamu.edu/wp-json/tribe/events/v1/events?per_page=1",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 10,
+      "detail": "tribe rest, total=12",
+      "elapsedMs": 310,
+      "error": null
+    },
+    {
+      "id": "tribe-spalding",
+      "institution": "Spalding University",
+      "name": "Spalding Events",
+      "adapter": "tribe",
+      "region": "KY",
+      "tags": [
+        "campus"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://www.spalding.edu/wp-json/tribe/events/v1/events?per_page=1",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 1,
+      "detail": "tribe rest, total=2",
+      "elapsedMs": 51,
+      "error": null
+    },
+    {
+      "id": "tribe-tiffin",
+      "institution": "Tiffin University",
+      "name": "Tiffin Events",
+      "adapter": "tribe",
+      "region": "OH",
+      "tags": [
+        "campus",
+        "career"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://www.tiffin.edu/wp-json/tribe/events/v1/events?per_page=1",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 10,
+      "detail": "tribe rest, total=61",
+      "elapsedMs": 329,
+      "error": null
+    },
+    {
+      "id": "tribe-ucsc",
+      "institution": "University of California, Santa Cruz",
+      "name": "UC Santa Cruz Events",
+      "adapter": "tribe",
+      "region": "CA",
+      "tags": [
+        "campus",
+        "career"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://events.ucsc.edu/wp-json/tribe/events/v1/events?per_page=1",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 1,
+      "detail": "tribe rest, total=195",
+      "elapsedMs": 72,
+      "error": null
+    },
+    {
+      "id": "tribe-unc-humanities",
+      "institution": "University of North Carolina at Chapel Hill",
+      "name": "Carolina Public Humanities",
+      "adapter": "tribe",
+      "region": "NC",
+      "tags": [
+        "campus"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://humanities.unc.edu/wp-json/tribe/events/v1/events?per_page=1",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 1,
+      "detail": "tribe rest, total=43",
+      "elapsedMs": 52,
+      "error": null
+    },
+    {
+      "id": "tribe-unc-sils",
+      "institution": "University of North Carolina at Chapel Hill",
+      "name": "UNC School of Data Science and Information",
+      "adapter": "tribe",
+      "region": "NC",
+      "tags": [
+        "campus"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://sils.unc.edu/wp-json/tribe/events/v1/events?per_page=1",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 1,
+      "detail": "tribe rest, total=5",
+      "elapsedMs": 107,
+      "error": null
+    },
+    {
+      "id": "tribe-unc-studentaffairs",
+      "institution": "University of North Carolina at Chapel Hill",
+      "name": "UNC Student Affairs",
+      "adapter": "tribe",
+      "region": "NC",
+      "tags": [
+        "student-org",
+        "career"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://studentaffairs.unc.edu/wp-json/tribe/events/v1/events?per_page=1",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 1,
+      "detail": "tribe rest, total=341",
+      "elapsedMs": 877,
+      "error": null
+    },
+    {
+      "id": "tribe-unco",
+      "institution": "University of Northern Colorado",
+      "name": "UNC Colorado Events",
+      "adapter": "tribe",
+      "region": "CO",
+      "tags": [
+        "campus",
+        "career"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://www.unco.edu/wp-json/tribe/events/v1/events?per_page=1",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 1,
+      "detail": "tribe rest, total=8",
+      "elapsedMs": 47,
+      "error": null
+    },
+    {
+      "id": "tribe-uwsuper",
+      "institution": "University of Wisconsin-Superior",
+      "name": "UW-Superior Events",
+      "adapter": "tribe",
+      "region": "WI",
+      "tags": [
+        "campus"
+      ],
+      "enabled": true,
+      "deadReason": null,
+      "probeUrl": "https://www.uwsuper.edu/wp-json/tribe/events/v1/events?per_page=1",
+      "reachable": true,
+      "httpStatus": 200,
+      "itemCount": 1,
+      "detail": "tribe rest, total=831",
+      "elapsedMs": 51,
+      "error": null
+    }
+  ]
+}
