@@ -1,196 +1,605 @@
+# Evenue on Kubernetes
+#
+# Validated with:
+#   kubeconform -strict -summary -kubernetes-version 1.36.0 infra/k8s/evenue.yaml
+#   yamllint -c infra/k8s/.yamllint infra/k8s/evenue.yaml
+#
+# NOT validated in the environment this file was authored in: the manifests
+# have never been applied to a live cluster, and HPA scaling behaviour is
+# therefore unverified. See README "What is and is not verified".
+#
+# API versions are pinned to the current stable channel:
+#   HorizontalPodAutoscaler -> autoscaling/v2  (v2beta1 removed in 1.25,
+#                                               v2beta2 removed in 1.26;
+#                                               autoscaling/v1 only supports a
+#                                               single CPU target)
+#   CronJob                 -> batch/v1        (batch/v1beta1 removed in 1.25)
+#   PodDisruptionBudget     -> policy/v1       (policy/v1beta1 removed in 1.25)
+#   Ingress/NetworkPolicy   -> networking.k8s.io/v1
+---
 apiVersion: v1
 kind: Namespace
 metadata:
   name: evenue
+  labels:
+    app.kubernetes.io/name: evenue
+    app.kubernetes.io/part-of: evenue
 ---
-apiVersion: v1
-kind: Secret
-metadata:
-  name: mongo-secret
-  namespace: evenue
-type: Opaque
-stringData:
-  MONGO_INITDB_ROOT_USERNAME: admin
-  MONGO_INITDB_ROOT_PASSWORD: password
----
+# ---------------------------------------------------------------------------
+# Configuration
+# ---------------------------------------------------------------------------
 apiVersion: v1
 kind: ConfigMap
 metadata:
   name: evenue-config
   namespace: evenue
+  labels:
+    app.kubernetes.io/name: evenue
+    app.kubernetes.io/component: config
 data:
-  DB_NAME: evenue
+  DB_NAME: "evenue"
+  MONGO_HOST: "mongo-0.mongo.evenue.svc.cluster.local"
+  MONGO_PORT: "27017"
+  MONGO_MAX_POOL_SIZE: "50"
+  MONGO_SERVER_SELECTION_TIMEOUT_MS: "5000"
+  SCRAPE_WINDOW_DAYS: "90"
+  SCRAPE_CONCURRENCY: "6"
+  NODE_ENV: "production"
 ---
+# NOTE ON SECRETS
+#
+# This Secret is a PLACEHOLDER and is intentionally not a usable credential.
+# Kubernetes Secrets are stored unencrypted in etcd by default and the docs are
+# explicit that committing a Secret manifest "means the secret is available to
+# everyone who can read the manifest" -- base64 is encoding, not encryption, so
+# `data:` would be no better than `stringData:` here.
+#
+# Create the real Secret out of band before applying this file:
+#
+#   kubectl -n evenue create secret generic evenue-mongo \
+#     --from-literal=MONGO_USERNAME='<user>' \
+#     --from-literal=MONGO_PASSWORD='<generated-password>'
+#
+# ...or manage it with Sealed Secrets / External Secrets / the Secrets Store
+# CSI driver, all of which keep the plaintext out of git. The placeholder
+# values below exist only so `kubectl apply -f` works end-to-end in a throwaway
+# local cluster; REPLACE_ME is deliberately not a plausible password, so it can
+# be grepped for in CI and rejected before it reaches any real environment.
+apiVersion: v1
+kind: Secret
+metadata:
+  name: evenue-mongo
+  namespace: evenue
+  labels:
+    app.kubernetes.io/name: evenue
+    app.kubernetes.io/component: secret
+  annotations:
+    evenue.dev/placeholder: "true"
+    evenue.dev/rotate-with: "kubectl create secret generic evenue-mongo --from-literal=..."
+type: Opaque
+stringData:
+  MONGO_USERNAME: "REPLACE_ME"
+  MONGO_PASSWORD: "REPLACE_ME"
+---
+# ---------------------------------------------------------------------------
+# MongoDB (StatefulSet + headless Service)
+# ---------------------------------------------------------------------------
+# The Service is headless (clusterIP: None) because a StatefulSet requires one
+# for stable per-pod DNS: "StatefulSets currently require a Headless Service to
+# be responsible for the network identity of the Pods." Without it there are no
+# per-pod A records and `mongo-0.mongo.evenue.svc.cluster.local` does not
+# resolve.
 apiVersion: v1
 kind: Service
 metadata:
   name: mongo
   namespace: evenue
+  labels:
+    app.kubernetes.io/name: mongo
+    app.kubernetes.io/component: database
 spec:
+  clusterIP: None
   selector:
-    app: mongo
+    app.kubernetes.io/name: mongo
   ports:
     - name: mongo
       port: 27017
-      targetPort: 27017
+      targetPort: mongo
+      protocol: TCP
 ---
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
   name: mongo
   namespace: evenue
+  labels:
+    app.kubernetes.io/name: mongo
+    app.kubernetes.io/component: database
 spec:
   serviceName: mongo
   replicas: 1
+  podManagementPolicy: OrderedReady
+  updateStrategy:
+    type: RollingUpdate
   selector:
     matchLabels:
-      app: mongo
+      app.kubernetes.io/name: mongo
   template:
     metadata:
       labels:
-        app: mongo
+        app.kubernetes.io/name: mongo
+        app.kubernetes.io/component: database
     spec:
+      terminationGracePeriodSeconds: 30
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 999
+        runAsGroup: 999
+        fsGroup: 999
       containers:
         - name: mongo
-          image: mongo:7
+          image: mongo:8.0
+          imagePullPolicy: IfNotPresent
+          args:
+            - "--bind_ip_all"
+            - "--wiredTigerCacheSizeGB"
+            - "1"
           ports:
-            - containerPort: 27017
-          envFrom:
-            - secretRef:
-                name: mongo-secret
+            - name: mongo
+              containerPort: 27017
+              protocol: TCP
+          env:
+            - name: MONGO_INITDB_ROOT_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: evenue-mongo
+                  key: MONGO_USERNAME
+            - name: MONGO_INITDB_ROOT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: evenue-mongo
+                  key: MONGO_PASSWORD
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "1Gi"
+            limits:
+              # No CPU limit: throttling a database mid-query turns a slow
+              # request into a cascading timeout. Memory IS limited, because
+              # an unbounded WiredTiger cache will evict its neighbours.
+              memory: "2Gi"
+          # A startup probe with a generous budget, so a slow first boot
+          # (journal replay, index build) does not trip the liveness probe.
+          startupProbe:
+            tcpSocket:
+              port: mongo
+            periodSeconds: 5
+            failureThreshold: 60 # up to 5 minutes to come up
+          readinessProbe:
+            exec:
+              command:
+                - /bin/sh
+                - -c
+                - >-
+                  mongosh --quiet --norc --eval
+                  'db.adminCommand({ping:1}).ok' | grep -q 1
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+          # Deliberately NO livenessProbe on the database. An aggressive
+          # liveness check on a database performing initial sync or a long
+          # index build restart-loops it, converting a slow start into an
+          # outage.
           volumeMounts:
-            - name: mongo-data
+            - name: data
               mountPath: /data/db
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: false
+            capabilities:
+              drop: ["ALL"]
+  persistentVolumeClaimRetentionPolicy:
+    whenDeleted: Retain
+    whenScaled: Retain
   volumeClaimTemplates:
     - metadata:
-        name: mongo-data
+        name: data
       spec:
         accessModes: ["ReadWriteOnce"]
         resources:
           requests:
-            storage: 1Gi
+            storage: 10Gi
 ---
+# ---------------------------------------------------------------------------
+# API
+# ---------------------------------------------------------------------------
 apiVersion: v1
 kind: Service
 metadata:
   name: api
   namespace: evenue
+  labels:
+    app.kubernetes.io/name: api
+    app.kubernetes.io/component: backend
 spec:
+  type: ClusterIP
   selector:
-    app: api
+    app.kubernetes.io/name: api
   ports:
     - name: http
       port: 3000
-      targetPort: 3000
+      targetPort: http
+      protocol: TCP
 ---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: api
   namespace: evenue
+  labels:
+    app.kubernetes.io/name: api
+    app.kubernetes.io/component: backend
 spec:
-  replicas: 2
+  # replicas is deliberately OMITTED. The HorizontalPodAutoscaler below owns
+  # this field; declaring it here means every `kubectl apply` resets the
+  # replica count to the manifest value and fights the autoscaler.
+  revisionHistoryLimit: 3
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
   selector:
     matchLabels:
-      app: api
+      app.kubernetes.io/name: api
   template:
     metadata:
       labels:
-        app: api
+        app.kubernetes.io/name: api
+        app.kubernetes.io/component: backend
     spec:
+      terminationGracePeriodSeconds: 30
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+      # Spread replicas across nodes so a single node failure cannot take out
+      # the whole API tier.
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app.kubernetes.io/name: api
       containers:
         - name: api
           image: evenue-api:dev
           imagePullPolicy: IfNotPresent
           ports:
-            - containerPort: 3000
+            - name: http
+              containerPort: 3000
+              protocol: TCP
+          envFrom:
+            - configMapRef:
+                name: evenue-config
           env:
             - name: PORT
               value: "3000"
-            - name: DB_NAME
+            - name: MONGO_USERNAME
               valueFrom:
-                configMapKeyRef:
-                  name: evenue-config
-                  key: DB_NAME
-            - name: MONGO_URI
-              value: mongodb://admin:password@mongo:27017
-          readinessProbe:
+                secretKeyRef:
+                  name: evenue-mongo
+                  key: MONGO_USERNAME
+            - name: MONGO_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: evenue-mongo
+                  key: MONGO_PASSWORD
+          # Resource REQUESTS are mandatory for the HPA below: utilization is
+          # defined as a percentage of the request, so without a cpu request
+          # "CPU utilization for the Pod will not be defined and the autoscaler
+          # will not take any action for that metric" -- the HPA would sit at
+          # minReplicas reporting <unknown>/70%.
+          resources:
+            requests:
+              cpu: "150m"
+              memory: "192Mi"
+            limits:
+              cpu: "1000m"
+              memory: "512Mi"
+          startupProbe:
             httpGet:
               path: /health
-              port: 3000
-            initialDelaySeconds: 3
-            periodSeconds: 5
+              port: http
+            periodSeconds: 3
+            failureThreshold: 20 # up to 60s to boot and connect to Mongo
+          # Liveness hits /health, which does NOT touch the database. A
+          # liveness probe that fails during a Mongo outage would restart every
+          # replica and turn a degraded service into a dead one.
           livenessProbe:
             httpGet:
               path: /health
-              port: 3000
-            initialDelaySeconds: 10
+              port: http
             periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          # Readiness hits /ready, which DOES ping Mongo, so a pod that cannot
+          # reach the database is pulled from the Service endpoints instead of
+          # serving errors.
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: http
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 3
+            successThreshold: 1
+          lifecycle:
+            preStop:
+              exec:
+                # Give the endpoints controller time to remove this pod from
+                # the Service before the process starts refusing connections.
+                command: ["/bin/sh", "-c", "sleep 5"]
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}
 ---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: api
+  namespace: evenue
+  labels:
+    app.kubernetes.io/name: api
+    app.kubernetes.io/component: backend
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: api
+  minReplicas: 2
+  maxReplicas: 10
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70
+    - type: Resource
+      resource:
+        name: memory
+        target:
+          type: Utilization
+          averageUtilization: 80
+  # With multiple metrics the HPA computes a desired replica count for each
+  # and takes the LARGEST -- this is an OR, not an AND.
+  behavior:
+    scaleUp:
+      # React immediately to a spike; the spike test ramps to peak in 30s.
+      stabilizationWindowSeconds: 0
+      selectPolicy: Max
+      policies:
+        - type: Percent
+          value: 100
+          periodSeconds: 15
+        - type: Pods
+          value: 4
+          periodSeconds: 15
+    scaleDown:
+      # Five minutes of stability before shrinking, so a bursty traffic
+      # pattern does not cause continuous scale flapping.
+      stabilizationWindowSeconds: 300
+      selectPolicy: Max
+      policies:
+        - type: Percent
+          value: 50
+          periodSeconds: 60
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: api
+  namespace: evenue
+  labels:
+    app.kubernetes.io/name: api
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: api
+---
+# ---------------------------------------------------------------------------
+# Web (nginx serving a static production build)
+# ---------------------------------------------------------------------------
 apiVersion: v1
 kind: Service
 metadata:
   name: web
   namespace: evenue
+  labels:
+    app.kubernetes.io/name: web
+    app.kubernetes.io/component: frontend
 spec:
+  type: ClusterIP
   selector:
-    app: web
+    app.kubernetes.io/name: web
   ports:
     - name: http
-      port: 5173
-      targetPort: 5173
+      port: 80
+      targetPort: http
+      protocol: TCP
 ---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: web
   namespace: evenue
+  labels:
+    app.kubernetes.io/name: web
+    app.kubernetes.io/component: frontend
 spec:
-  replicas: 1
+  replicas: 2
+  revisionHistoryLimit: 3
   selector:
     matchLabels:
-      app: web
+      app.kubernetes.io/name: web
   template:
     metadata:
       labels:
-        app: web
+        app.kubernetes.io/name: web
+        app.kubernetes.io/component: frontend
     spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 101 # nginx user in nginxinc/nginx-unprivileged
+        runAsGroup: 101
       containers:
         - name: web
+          # Serves a real `vite build` output through nginx. The previous
+          # manifest ran `npm run dev` -- a Vite dev server with HMR and no
+          # minification -- and called it production.
           image: evenue-web:dev
           imagePullPolicy: IfNotPresent
           ports:
-            - containerPort: 5173
-          env:
-            # IMPORTANT: the browser will hit your node/port-forward, but inside cluster
-            # the web dev server can still proxy/fetch by cluster DNS if needed.
-            # For dev, you can keep API_BASE as a placeholder and rely on relative proxy later.
-            - name: VITE_API_BASE
-              value: http://localhost:3000
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          resources:
+            requests:
+              cpu: "25m"
+              memory: "32Mi"
+            limits:
+              cpu: "200m"
+              memory: "128Mi"
+          startupProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 2
+            failureThreshold: 15
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 2
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 5
+            timeoutSeconds: 2
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: nginx-cache
+              mountPath: /var/cache/nginx
+            - name: nginx-run
+              mountPath: /var/run
+      volumes:
+        - name: nginx-cache
+          emptyDir: {}
+        - name: nginx-run
+          emptyDir: {}
 ---
+# ---------------------------------------------------------------------------
+# Scraper CronJob
+# ---------------------------------------------------------------------------
 apiVersion: batch/v1
 kind: CronJob
 metadata:
   name: scraper
   namespace: evenue
+  labels:
+    app.kubernetes.io/name: scraper
+    app.kubernetes.io/component: ingestion
 spec:
-  schedule: "0 */6 * * *" # every 6 hours
+  schedule: "0 */6 * * *"
+  timeZone: "Etc/UTC"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  startingDeadlineSeconds: 600
   jobTemplate:
     spec:
-      backoffLimit: 1
+      backoffLimit: 2
+      # A full 106-source harvest takes ~2 minutes; 30 minutes is generous
+      # headroom without letting a wedged run block the next schedule forever.
+      activeDeadlineSeconds: 1800
+      ttlSecondsAfterFinished: 86400
       template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: scraper
         spec:
           restartPolicy: Never
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
           containers:
             - name: scraper
               image: evenue-scraper:dev
               imagePullPolicy: IfNotPresent
+              envFrom:
+                - configMapRef:
+                    name: evenue-config
               env:
                 - name: API_BASE
-                  value: http://api:3000
-                - name: SOURCE_TYPE
-                  value: html
-                - name: SOURCE_NAME
-                  value: UVA Alumni Calendar
-                - name: SOURCE_URL
-                  value: https://uvaalumni.org/calendar/
+                  value: "http://api:3000"
+              resources:
+                requests:
+                  cpu: "100m"
+                  memory: "256Mi"
+                limits:
+                  cpu: "1000m"
+                  memory: "768Mi"
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: ["ALL"]
+              volumeMounts:
+                - name: tmp
+                  mountPath: /tmp
+          volumes:
+            - name: tmp
+              emptyDir: {}
+---
+# ---------------------------------------------------------------------------
+# Network policy: only the API may reach MongoDB
+# ---------------------------------------------------------------------------
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: mongo-allow-api
+  namespace: evenue
+  labels:
+    app.kubernetes.io/name: mongo
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: mongo
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: api
+      ports:
+        - protocol: TCP
+          port: 27017

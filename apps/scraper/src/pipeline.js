@@ -80,11 +80,11 @@ function validateEvent(event) {
  *
  * @param {object} source registry entry
  * @param {{get: Function}} fetcher
- * @param {{windowDays?: number, maxEventsPerSource?: number}} [opts]
+ * @param {{windowDays?: number, maxEventsPerSource?: number, maxPages?: number}} [opts]
  * @returns {Promise<object>} per-source result record
  */
 async function harvestSource(source, fetcher, opts = {}) {
-  const { windowDays = 90, maxEventsPerSource = 500 } = opts;
+  const { windowDays = 90, maxEventsPerSource = 500, maxPages = 5 } = opts;
   const startedAt = Date.now();
   const base = {
     sourceId: source.id,
@@ -108,6 +108,7 @@ async function harvestSource(source, fetcher, opts = {}) {
     const result = await impl.fetchSource(source, fetcher, {
       days: windowDays,
       windowDays,
+      maxPages,
     });
 
     const rejected = {};
@@ -124,7 +125,11 @@ async function harvestSource(source, fetcher, opts = {}) {
       events: valid.slice(0, maxEventsPerSource),
       rawCount: result.rawCount,
       validCount: valid.length,
+      // Surfaced explicitly: a silently truncated feed makes every
+      // downstream count -- including the duplicate rate -- quietly wrong,
+      // because the events that were cut can never be matched against.
       truncated: valid.length > maxEventsPerSource,
+      pagesFetched: result.pagesFetched,
       rejected,
       elapsedMs: Date.now() - startedAt,
     };

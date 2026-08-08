@@ -126,15 +126,32 @@ function deadSources() {
 }
 
 /**
- * @param {{adapter?: string, tag?: string, region?: string, id?: string}} filter
+ * Select sources by filter. Every filter accepts either a single value or an
+ * array, so a caller can ask for one campus or for a whole overlapping
+ * family of feeds in one call.
+ *
+ * @param {{adapter?: string|string[], tag?: string|string[],
+ *          region?: string|string[], id?: string|string[]}} filter
  * @returns {object[]}
  */
 function selectSources(filter = {}) {
+  const asList = (value) =>
+    value === undefined || value === null
+      ? null
+      : Array.isArray(value)
+        ? value
+        : [value];
+
+  const ids = asList(filter.id);
+  const adapters = asList(filter.adapter);
+  const regions = asList(filter.region);
+  const tags = asList(filter.tag);
+
   return enabledSources().filter((s) => {
-    if (filter.id && s.id !== filter.id) return false;
-    if (filter.adapter && s.adapter !== filter.adapter) return false;
-    if (filter.region && s.region !== filter.region) return false;
-    if (filter.tag && !s.tags.includes(filter.tag)) return false;
+    if (ids && !ids.includes(s.id)) return false;
+    if (adapters && !adapters.includes(s.adapter)) return false;
+    if (regions && !regions.includes(s.region)) return false;
+    if (tags && !tags.some((t) => s.tags.includes(t))) return false;
     return true;
   });
 }

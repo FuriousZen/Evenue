@@ -1,0 +1,28 @@
+# yamllint configuration for Kubernetes manifests.
+#
+# Kubernetes manifests legitimately break a few of yamllint's defaults:
+# line-length (long image refs and annotation values) and truthy (`on:` is not
+# used here, but `yes/no` style keys appear in some charts). Rules that catch
+# REAL bugs -- duplicate keys, bad indentation, tabs, trailing spaces -- stay on.
+extends: default
+
+rules:
+  line-length:
+    max: 120
+    allow-non-breakable-words: true
+    allow-non-breakable-inline-mappings: true
+  comments:
+    min-spaces-from-content: 1
+  document-start:
+    present: true
+  indentation:
+    spaces: 2
+    indent-sequences: true
+  truthy:
+    check-keys: false
+  # Duplicate keys are the bug that silently deleted the `test` script from
+  # apps/api/package.json. Always an error.
+  key-duplicates: enable
+  octal-values:
+    forbid-implicit-octal: true
+    forbid-explicit-octal: true

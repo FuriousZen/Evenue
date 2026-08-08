@@ -16,6 +16,8 @@
  *   SCRAPE_WINDOW_DAYS  default 90
  *   SCRAPE_CONCURRENCY  default 6
  *   SCRAPE_BATCH_SIZE   default 200
+ *   SCRAPE_MAX_PAGES    default 5   (pages per paginated source)
+ *   SCRAPE_MAX_EVENTS_PER_SOURCE default 500
  *   HTTP_TIMEOUT_MS     default 20000
  *   HTTP_MIN_HOST_MS    default 1000 (per-host politeness gap)
  */
@@ -28,14 +30,23 @@ const { selectSources, enabledSources, deadSources } = require("./src/registry")
 const { createFetcher } = require("./src/fetcher");
 const { harvestAll, publishEvents } = require("./src/pipeline");
 
+/** Accumulate a repeatable CLI flag into an array. */
+function push(args, key, value) {
+  if (value === undefined) return;
+  if (!args[key]) args[key] = [];
+  args[key].push(value);
+}
+
 function parseArgs(argv) {
   const args = { dryRun: false };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
-    if (arg === "--tag") args.tag = argv[++i];
-    else if (arg === "--adapter") args.adapter = argv[++i];
-    else if (arg === "--source") args.id = argv[++i];
-    else if (arg === "--region") args.region = argv[++i];
+    // --tag/--adapter/--source/--region are repeatable and accumulate, so a
+    // whole overlapping family of feeds can be harvested in one run.
+    if (arg === "--tag") push(args, "tag", argv[++i]);
+    else if (arg === "--adapter") push(args, "adapter", argv[++i]);
+    else if (arg === "--source") push(args, "id", argv[++i]);
+    else if (arg === "--region") push(args, "region", argv[++i]);
     else if (arg === "--dry-run") args.dryRun = true;
     else if (arg === "--out") args.out = argv[++i];
     else if (arg === "--limit") args.limit = Number(argv[++i]);
@@ -62,6 +73,8 @@ async function main() {
   const windowDays = intEnv("SCRAPE_WINDOW_DAYS", 90);
   const concurrency = intEnv("SCRAPE_CONCURRENCY", 6);
   const batchSize = intEnv("SCRAPE_BATCH_SIZE", 200);
+  const maxPages = intEnv("SCRAPE_MAX_PAGES", 5);
+  const maxEventsPerSource = intEnv("SCRAPE_MAX_EVENTS_PER_SOURCE", 500);
 
   let sources = selectSources({
     tag: args.tag,
@@ -94,10 +107,12 @@ async function main() {
   const { results, events, summary } = await harvestAll(sources, fetcher, {
     concurrency,
     windowDays,
+    maxPages,
+    maxEventsPerSource,
     onProgress: (r) => {
       const status = r.ok ? "ok  " : "FAIL";
       const detail = r.ok
-        ? `${String(r.validCount).padStart(4)} events (${r.rawCount} raw)`
+        ? `${String(r.validCount).padStart(4)} events (${r.rawCount} raw)${r.truncated ? "  TRUNCATED" : ""}`
         : `${r.error?.code ?? ""} ${r.error?.message ?? ""}`.trim();
       console.log(`  ${status} ${r.sourceId.padEnd(34)} ${detail}`);
     },
@@ -118,6 +133,12 @@ async function main() {
   if (Object.keys(rejectionTotals).length > 0) {
     console.log(
       `Rejected during validation: ${Object.entries(rejectionTotals).map(([k, v]) => `${k}=${v}`).join(", ")}`
+    );
+  }
+  const truncated = results.filter((r) => r.truncated).map((r) => r.sourceId);
+  if (truncated.length > 0) {
+    console.log(
+      `TRUNCATED at maxEventsPerSource=${maxEventsPerSource} (raise SCRAPE_MAX_EVENTS_PER_SOURCE): ${truncated.join(", ")}`
     );
   }
   if (summary.sourcesFailed > 0) {

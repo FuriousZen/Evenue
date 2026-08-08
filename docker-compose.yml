@@ -1,54 +1,131 @@
-version: "3.9"
+# Evenue local stack.
+#
+# NOT RUN in the environment this file was authored in -- there is no Docker
+# daemon available there. It is reviewed against the Compose specification but
+# `docker compose up` has never been executed. See README "What is and is not
+# verified".
+#
+# The `version:` key is deliberately absent: it is obsolete in the Compose
+# Specification and current Docker Compose prints a warning when it is present.
+#
+# CREDENTIALS come from a .env file that is NOT committed (see .env.example).
+# The previous version of this file hardcoded admin:password in three places,
+# including inside a connection string.
+
+---
+name: evenue
 
 services:
   mongo:
-    image: mongo:7
+    image: mongo:8.0
     container_name: evenue-mongo
-    restart: always
-    ports:
-      - "27017:27017"
+    restart: unless-stopped
+    command: ["--bind_ip_all", "--wiredTigerCacheSizeGB", "1"]
     environment:
-      MONGO_INITDB_ROOT_USERNAME: admin
-      MONGO_INITDB_ROOT_PASSWORD: password
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_USERNAME:?set MONGO_USERNAME in .env}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD:?set MONGO_PASSWORD in .env}
+      MONGO_INITDB_DATABASE: ${DB_NAME:-evenue}
+    # No host port publish by default. Nothing outside the compose network
+    # needs to reach Mongo directly, and publishing 27017 on 0.0.0.0 is how
+    # dev databases end up on the public internet. Uncomment for local
+    # debugging with mongosh.
+    # ports:
+    #   - "127.0.0.1:27017:27017"
     volumes:
       - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--norc", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    networks:
+      - evenue
 
   api:
     build:
       context: ./apps/api
+    image: evenue-api:dev
     container_name: evenue-api
-    restart: always
+    restart: unless-stopped
     depends_on:
-      - mongo
-    ports:
-      - "3000:3000"
+      mongo:
+        # `depends_on: [mongo]` alone only waits for the container to START,
+        # not for mongod to accept connections, so the API would race it on
+        # every cold boot.
+        condition: service_healthy
     environment:
-      PORT: 3000
-      DB_NAME: evenue
-      # IMPORTANT: inside Docker, Mongo is reachable by service name "mongo"
-      MONGO_URI: mongodb://admin:password@mongo:27017
+      PORT: "3000"
+      NODE_ENV: production
+      DB_NAME: ${DB_NAME:-evenue}
+      MONGO_HOST: mongo
+      MONGO_PORT: "27017"
+      MONGO_USERNAME: ${MONGO_USERNAME:?set MONGO_USERNAME in .env}
+      MONGO_PASSWORD: ${MONGO_PASSWORD:?set MONGO_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:3000:3000"
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - >-
+          fetch('http://127.0.0.1:3000/health')
+          .then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 15s
+    networks:
+      - evenue
+
   web:
     build:
       context: ./apps/web
+    image: evenue-web:dev
     container_name: evenue-web
-    restart: always
+    restart: unless-stopped
     depends_on:
-      - api
+      api:
+        condition: service_healthy
+    # No VITE_API_BASE: the bundle calls the same-origin /api path and nginx
+    # proxies it to the api service. Nothing environment-specific is compiled
+    # into the JavaScript.
     ports:
-      - "5173:5173"
-    environment:
-      # The browser is on your laptop, so it should call the host-exposed API port
-      VITE_API_BASE: http://localhost:3000
+      - "127.0.0.1:8080:8080"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/healthz"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+    networks:
+      - evenue
+
   scraper:
     build:
       context: ./apps/scraper
+    image: evenue-scraper:dev
     container_name: evenue-scraper
     depends_on:
-      - api
+      api:
+        condition: service_healthy
     environment:
       API_BASE: http://api:3000
-      SOURCE_URL: https://uvaalumni.org/calendar/
-      SOURCE_NAME: UVA Alumni Calendar
+      SCRAPE_WINDOW_DAYS: ${SCRAPE_WINDOW_DAYS:-90}
+      SCRAPE_CONCURRENCY: ${SCRAPE_CONCURRENCY:-6}
+    # A batch job, not a service: it runs to completion and exits. Start it on
+    # demand with `docker compose run --rm scraper`, which is why it sits
+    # behind a profile instead of coming up with `docker compose up`.
+    profiles:
+      - ingest
+    restart: "no"
+    networks:
+      - evenue
+
+networks:
+  evenue:
+    driver: bridge
 
 volumes:
   mongo_data:

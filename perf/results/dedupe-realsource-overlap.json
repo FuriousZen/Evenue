@@ -1,0 +1,32 @@
+{
+  "generatedBy": "apps/api/scripts/overlap-experiment.js",
+  "generatedAt": "2026-08-08T15:48:39.381Z",
+  "base": {
+    "file": "/tmp/claude-1000/-workspaces-Development/8cd54489-f86d-469e-a1ed-96d4f820e19f/scratchpad/campus.json",
+    "listings": 7539,
+    "outcomes": {
+      "inserted": 7418,
+      "updated": 35,
+      "merged": 86,
+      "failed": 0
+    },
+    "elapsedMs": 7528
+  },
+  "overlay": {
+    "file": "/tmp/claude-1000/-workspaces-Development/8cd54489-f86d-469e-a1ed-96d4f820e19f/scratchpad/career.json",
+    "listings": 231,
+    "outcomes": {
+      "inserted": 2,
+      "updated": 120,
+      "merged": 109,
+      "failed": 0
+    },
+    "elapsedMs": 248
+  },
+  "documentsAfterBase": 7418,
+  "documentsAfterOverlay": 7420,
+  "newDocumentsFromOverlay": 2,
+  "overlayAbsorptionRate": 0.9913,
+  "overlayAbsorbed": 229,
+  "overlayIngested": 231
+}

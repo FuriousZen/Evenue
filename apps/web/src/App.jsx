@@ -1,136 +1,279 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:3000";
+/**
+ * API base.
+ *
+ * Defaults to the SAME-ORIGIN path `/api`, which nginx proxies to the API
+ * Service inside the cluster. That matters for two reasons:
+ *
+ *  1. There is no CORS request, so no preflight and no origin allowlist to
+ *     maintain.
+ *  2. A static production build has its environment baked in at BUILD time.
+ *     The previous setup shipped `VITE_API_BASE=http://localhost:3000` into
+ *     the bundle, which works only on the machine that built it -- every
+ *     other user's browser would try to call their own localhost.
+ *
+ * VITE_API_BASE remains available as an override for local `vite dev`.
+ */
+const API_BASE = import.meta.env.VITE_API_BASE || "/api";
+
+const RANGES = [
+  { value: "7", label: "Next 7 days" },
+  { value: "30", label: "Next 30 days" },
+  { value: "90", label: "Next 90 days" },
+  { value: "all", label: "All time" },
+];
+
+const PAGE_SIZE = 50;
+
+/** Debounce a rapidly-changing value so typing does not fire a request per keystroke. */
+function useDebounced(value, delayMs) {
+  const [debounced, setDebounced] = useState(value);
+  useEffect(() => {
+    const timer = setTimeout(() => setDebounced(value), delayMs);
+    return () => clearTimeout(timer);
+  }, [value, delayMs]);
+  return debounced;
+}
+
+function formatWhen(startTime, endTime) {
+  if (!startTime) return "";
+  const start = new Date(startTime);
+  if (Number.isNaN(start.getTime())) return "";
+  const date = start.toLocaleDateString(undefined, {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+  });
+  const time = start.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+  if (!endTime) return `${date}, ${time}`;
+  const end = new Date(endTime);
+  if (Number.isNaN(end.getTime())) return `${date}, ${time}`;
+  return `${date}, ${time} – ${end.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}`;
+}
 
 export default function App() {
   const [events, setEvents] = useState([]);
-  const [meta, setMeta] = useState({ sources: [], tags: [] });
+  const [meta, setMeta] = useState({ sources: [], tags: [], totalEvents: 0 });
+  const [stats, setStats] = useState(null);
 
   const [q, setQ] = useState("");
   const [sourceName, setSourceName] = useState("");
   const [tag, setTag] = useState("");
-  const [range, setRange] = useState("30"); // "7" | "30" | "all"
+  const [range, setRange] = useState("30");
+  const [page, setPage] = useState(0);
 
   const [loading, setLoading] = useState(true);
-  const [err, setErr] = useState("");
+  const [error, setError] = useState("");
+  const [tookMs, setTookMs] = useState(null);
+
+  const debouncedQ = useDebounced(q, 300);
+
+  // Abort the previous request when filters change, so a slow response cannot
+  // land after a newer one and overwrite it.
+  const inFlight = useRef(null);
 
   const queryString = useMemo(() => {
     const params = new URLSearchParams();
-    params.set("limit", "50");
-    if (q.trim()) params.set("q", q.trim());
+    params.set("limit", String(PAGE_SIZE));
+    params.set("skip", String(page * PAGE_SIZE));
+    params.set("range", range);
+    if (debouncedQ.trim()) params.set("q", debouncedQ.trim());
     if (sourceName) params.set("sourceName", sourceName);
     if (tag) params.set("tag", tag);
-    if (range) params.set("range", range);
     return params.toString();
-  }, [q, sourceName, tag, range]);
+  }, [debouncedQ, sourceName, tag, range, page]);
 
-  async function loadMeta() {
-    try {
-      const res = await fetch(`${API_BASE}/meta`);
-      if (!res.ok) throw new Error(`Meta HTTP ${res.status}`);
-      setMeta(await res.json());
-    } catch (e) {
-      // Non-fatal; UI still works without meta dropdowns
-      console.error(e);
-    }
-  }
+  const loadEvents = useCallback(async () => {
+    inFlight.current?.abort();
+    const controller = new AbortController();
+    inFlight.current = controller;
 
-  async function loadEvents() {
     setLoading(true);
-    setErr("");
+    setError("");
     try {
-      const res = await fetch(`${API_BASE}/events?${queryString}`);
-      if (!res.ok) throw new Error(`Events HTTP ${res.status}`);
-      setEvents(await res.json());
+      const started = performance.now();
+      const res = await fetch(`${API_BASE}/events?${queryString}`, {
+        signal: controller.signal,
+      });
+      if (!res.ok) throw new Error(`Events request failed: HTTP ${res.status}`);
+      const body = await res.json();
+      // The API returns an envelope {events, count, limit, skip, tookMs},
+      // not a bare array.
+      setEvents(Array.isArray(body.events) ? body.events : []);
+      setTookMs(Math.round(performance.now() - started));
     } catch (e) {
-      setErr(e.message || String(e));
+      if (e.name === "AbortError") return;
+      setError(e.message || String(e));
       setEvents([]);
     } finally {
-      setLoading(false);
+      if (!controller.signal.aborted) setLoading(false);
     }
-  }
+  }, [queryString]);
 
   useEffect(() => {
-    loadMeta();
     loadEvents();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loadEvents]);
+
+  useEffect(() => {
+    // Metadata and stats are non-fatal: the list still works without them.
+    fetch(`${API_BASE}/meta`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((body) => body && setMeta(body))
+      .catch(() => {});
+    fetch(`${API_BASE}/stats`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((body) => body && setStats(body))
+      .catch(() => {});
   }, []);
 
+  // Any filter change resets paging; otherwise a narrow filter on page 5
+  // renders an empty list that looks like a bug.
+  useEffect(() => {
+    setPage(0);
+  }, [debouncedQ, sourceName, tag, range]);
+
   return (
-    <div style={{ padding: 40, fontFamily: "sans-serif", maxWidth: 900, margin: "0 auto" }}>
-      <h1 style={{ marginBottom: 0 }}>Evenue</h1>
-      <h3 style={{ marginTop: 8, color: "#555" }}>Aggregated University Events</h3>
+    <div className="app">
+      <header className="header">
+        <h1>Evenue</h1>
+        <p className="tagline">Aggregated university job fairs, club events and campus calendars</p>
+        {stats && (
+          <dl className="stats">
+            <div>
+              <dt>Events</dt>
+              <dd>{stats.canonicalEvents.toLocaleString()}</dd>
+            </div>
+            <div>
+              <dt>Sources</dt>
+              <dd>{stats.distinctSources.toLocaleString()}</dd>
+            </div>
+            <div>
+              <dt>Duplicates merged</dt>
+              <dd>{stats.duplicatesMerged.toLocaleString()}</dd>
+            </div>
+          </dl>
+        )}
+      </header>
 
-      {/* Controls */}
-      <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: 20, alignItems: "center" }}>
-        <input
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          placeholder="Search title/location..."
-          style={{ padding: 10, minWidth: 240, flex: "1 1 240px" }}
-        />
+      <form className="controls" onSubmit={(e) => e.preventDefault()} role="search">
+        <label className="field field--grow">
+          <span>Search</span>
+          <input
+            type="search"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder="career fair, robotics, info session…"
+            aria-label="Search events"
+          />
+        </label>
 
-        <select
-          value={sourceName}
-          onChange={(e) => setSourceName(e.target.value)}
-          style={{ padding: 10, minWidth: 220 }}
-        >
-          <option value="">All sources</option>
-          {meta.sources.map((s) => (
-            <option key={s} value={s}>
-              {s}
-            </option>
-          ))}
-        </select>
+        <label className="field">
+          <span>Source</span>
+          <select value={sourceName} onChange={(e) => setSourceName(e.target.value)}>
+            <option value="">All sources</option>
+            {meta.sources.map((s) => (
+              <option key={s} value={s}>
+                {s}
+              </option>
+            ))}
+          </select>
+        </label>
 
-        <select value={tag} onChange={(e) => setTag(e.target.value)} style={{ padding: 10, minWidth: 160 }}>
-          <option value="">All tags</option>
-          {meta.tags.map((t) => (
-            <option key={t} value={t}>
-              {t}
-            </option>
-          ))}
-        </select>
+        <label className="field">
+          <span>Tag</span>
+          <select value={tag} onChange={(e) => setTag(e.target.value)}>
+            <option value="">All tags</option>
+            {meta.tags.slice(0, 300).map((t) => (
+              <option key={t} value={t}>
+                {t}
+              </option>
+            ))}
+          </select>
+        </label>
 
-        <select value={range} onChange={(e) => setRange(e.target.value)} style={{ padding: 10, minWidth: 170 }}>
-          <option value="7">Next 7 days</option>
-          <option value="30">Next 30 days</option>
-          <option value="all">All time</option>
-        </select>
+        <label className="field">
+          <span>When</span>
+          <select value={range} onChange={(e) => setRange(e.target.value)}>
+            {RANGES.map((r) => (
+              <option key={r.value} value={r.value}>
+                {r.label}
+              </option>
+            ))}
+          </select>
+        </label>
+      </form>
 
-        <button onClick={loadEvents} style={{ padding: "10px 14px", cursor: "pointer" }}>
-          Apply
-        </button>
+      <div className="status" aria-live="polite">
+        {loading && <span>Loading…</span>}
+        {!loading && error && <span className="status--error">Error: {error}</span>}
+        {!loading && !error && (
+          <span>
+            {events.length === 0
+              ? "No events match these filters."
+              : `Showing ${events.length} event${events.length === 1 ? "" : "s"}`}
+            {tookMs !== null && !error ? ` · ${tookMs} ms` : ""}
+          </span>
+        )}
       </div>
 
-      {/* Status */}
-      {loading && <p style={{ marginTop: 20 }}>Loading…</p>}
-      {err && <p style={{ marginTop: 20, color: "crimson" }}>Error: {err}</p>}
-      {!loading && !err && events.length === 0 && <p style={{ marginTop: 20 }}>No events found.</p>}
+      <ul className="events">
+        {events.map((event) => (
+          <li key={event._id} className="event">
+            <div className="event__when">{formatWhen(event.startTime, event.endTime)}</div>
+            <h2 className="event__title">
+              {event.sourceUrl ? (
+                <a href={event.sourceUrl} target="_blank" rel="noreferrer noopener">
+                  {event.title}
+                </a>
+              ) : (
+                event.title
+              )}
+            </h2>
+            {event.org && <div className="event__org">{event.org}</div>}
+            {event.location && <div className="event__location">{event.location}</div>}
+            {event.description && <p className="event__description">{event.description}</p>}
 
-      {/* Results */}
-      <ul style={{ marginTop: 20, paddingLeft: 18 }}>
-        {events.map((e) => (
-          <li key={e._id} style={{ marginBottom: 18 }}>
-            <div style={{ display: "flex", gap: 10, alignItems: "baseline", flexWrap: "wrap" }}>
-              <strong style={{ fontSize: 16 }}>{e.title}</strong>
-              {e.sourceName ? <span style={{ color: "#666" }}>({e.sourceName})</span> : null}
+            <div className="event__footer">
+              {/* Provenance: which feeds contributed to this canonical event.
+                  This is the visible payoff of deduplication -- one row
+                  instead of three, with all three sources still credited. */}
+              {Array.isArray(event.sources) && event.sources.length > 0 ? (
+                <span className="badges">
+                  {event.sources.map((s) => (
+                    <span className="badge" key={`${s.sourceId}-${s.sourceUrl}`}>
+                      {s.sourceName}
+                    </span>
+                  ))}
+                </span>
+              ) : (
+                <span className="badges">
+                  <span className="badge">{event.sourceName}</span>
+                </span>
+              )}
+              {event.duplicateCount > 0 && (
+                <span className="badge badge--merged">
+                  merged from {event.duplicateCount + 1} listings
+                </span>
+              )}
             </div>
-
-            <div style={{ color: "#333" }}>{e.org || ""}</div>
-            <div style={{ color: "#555" }}>{e.location || ""}</div>
-            <div style={{ color: "#555" }}>
-              {e.startTime ? new Date(e.startTime).toLocaleString() : ""}
-            </div>
-
-            {e.sourceUrl ? (
-              <a href={e.sourceUrl} target="_blank" rel="noreferrer" style={{ color: "#0a58ca" }}>
-                Source
-              </a>
-            ) : null}
           </li>
         ))}
       </ul>
+
+      <nav className="pager">
+        <button type="button" disabled={page === 0 || loading} onClick={() => setPage((p) => Math.max(0, p - 1))}>
+          ← Previous
+        </button>
+        <span>Page {page + 1}</span>
+        <button
+          type="button"
+          disabled={events.length < PAGE_SIZE || loading}
+          onClick={() => setPage((p) => p + 1)}
+        >
+          Next →
+        </button>
+      </nav>
     </div>
   );
 }

@@ -1,0 +1,35 @@
+{
+  "generatedBy": "apps/api/scripts/seed.js",
+  "generatedAt": "2026-08-08T15:48:31.256Z",
+  "mode": "synthetic",
+  "source": "synthetic seed=20260808",
+  "corpus": {
+    "distinctEvents": 7143,
+    "listings": 12212,
+    "duplicateListings": 5069
+  },
+  "listingsSubmitted": 12212,
+  "outcomes": {
+    "inserted": 7353,
+    "updated": 132,
+    "merged": 4727,
+    "failed": 0
+  },
+  "documentsStored": 7353,
+  "duplicateCollapseRate": 0.3979,
+  "elapsedMs": 28525,
+  "ingestRatePerSecond": 428,
+  "pairwiseClustering": {
+    "tp": 6844,
+    "fp": 2,
+    "fn": 471,
+    "precision": 0.9997078586035641,
+    "recall": 0.9356117566643882,
+    "f1": 0.9665984040675094,
+    "truePairs": 7315,
+    "predictedPairs": 6846
+  },
+  "duplicateListingsEliminated": 0.9586,
+  "redundantListings": 5069,
+  "excessDocuments": 210
+}

@@ -1,0 +1,378 @@
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+
+     execution: local
+        script: perf/k6/spike.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 500 max VUs, 2m40s max duration (incl. graceful stop):
+              * spike: Up to 500 looping VUs for 2m30s over 5 stages (gracefulRampDown: 10s, gracefulStop: 30s)
+
+time="2026-08-08T15:48:47Z" level=info msg="Spike test against http://127.0.0.1:3000 with 19826 documents, peak 500 VUs" source=console
+
+spike   [   1% ] 002/500 VUs  0m01.0s/2m30.0s
+
+spike   [   1% ] 004/500 VUs  0m02.0s/2m30.0s
+
+spike   [   2% ] 007/500 VUs  0m03.0s/2m30.0s
+
+spike   [   3% ] 009/500 VUs  0m04.0s/2m30.0s
+
+spike   [   3% ] 012/500 VUs  0m05.0s/2m30.0s
+
+spike   [   4% ] 014/500 VUs  0m06.0s/2m30.0s
+
+spike   [   5% ] 017/500 VUs  0m07.0s/2m30.0s
+
+spike   [   5% ] 019/500 VUs  0m08.0s/2m30.0s
+
+spike   [   6% ] 022/500 VUs  0m09.0s/2m30.0s
+
+spike   [   7% ] 024/500 VUs  0m10.0s/2m30.0s
+
+spike   [   7% ] 027/500 VUs  0m11.0s/2m30.0s
+
+spike   [   8% ] 029/500 VUs  0m12.0s/2m30.0s
+
+spike   [   9% ] 032/500 VUs  0m13.0s/2m30.0s
+
+spike   [   9% ] 034/500 VUs  0m14.0s/2m30.0s
+
+spike   [  10% ] 037/500 VUs  0m15.0s/2m30.0s
+
+spike   [  11% ] 039/500 VUs  0m16.0s/2m30.0s
+
+spike   [  11% ] 042/500 VUs  0m17.0s/2m30.0s
+
+spike   [  12% ] 044/500 VUs  0m18.0s/2m30.0s
+
+spike   [  13% ] 047/500 VUs  0m19.0s/2m30.0s
+
+spike   [  13% ] 049/500 VUs  0m20.0s/2m30.0s
+
+spike   [  14% ] 064/500 VUs  0m21.0s/2m30.0s
+
+spike   [  15% ] 079/500 VUs  0m22.0s/2m30.0s
+
+spike   [  15% ] 094/500 VUs  0m23.0s/2m30.0s
+
+spike   [  16% ] 109/500 VUs  0m24.0s/2m30.0s
+
+spike   [  17% ] 124/500 VUs  0m25.0s/2m30.0s
+
+spike   [  17% ] 139/500 VUs  0m26.0s/2m30.0s
+
+spike   [  18% ] 154/500 VUs  0m27.0s/2m30.0s
+
+spike   [  19% ] 169/500 VUs  0m28.0s/2m30.0s
+
+spike   [  19% ] 184/500 VUs  0m29.0s/2m30.0s
+
+spike   [  20% ] 199/500 VUs  0m30.0s/2m30.0s
+
+spike   [  21% ] 214/500 VUs  0m31.0s/2m30.0s
+
+spike   [  21% ] 229/500 VUs  0m32.0s/2m30.0s
+
+spike   [  22% ] 244/500 VUs  0m33.0s/2m30.0s
+
+spike   [  23% ] 259/500 VUs  0m34.0s/2m30.0s
+
+spike   [  23% ] 274/500 VUs  0m35.0s/2m30.0s
+
+spike   [  24% ] 289/500 VUs  0m36.0s/2m30.0s
+
+spike   [  25% ] 304/500 VUs  0m37.0s/2m30.0s
+
+spike   [  25% ] 319/500 VUs  0m38.0s/2m30.0s
+
+spike   [  26% ] 334/500 VUs  0m39.0s/2m30.0s
+
+spike   [  27% ] 349/500 VUs  0m40.0s/2m30.0s
+
+spike   [  27% ] 364/500 VUs  0m41.0s/2m30.0s
+
+spike   [  28% ] 379/500 VUs  0m42.0s/2m30.0s
+
+spike   [  29% ] 394/500 VUs  0m43.0s/2m30.0s
+
+spike   [  29% ] 409/500 VUs  0m44.0s/2m30.0s
+
+spike   [  30% ] 424/500 VUs  0m45.0s/2m30.0s
+
+spike   [  31% ] 439/500 VUs  0m46.0s/2m30.0s
+
+spike   [  31% ] 454/500 VUs  0m47.0s/2m30.0s
+
+spike   [  32% ] 469/500 VUs  0m48.0s/2m30.0s
+
+spike   [  33% ] 484/500 VUs  0m49.0s/2m30.0s
+
+spike   [  33% ] 499/500 VUs  0m50.0s/2m30.0s
+
+spike   [  34% ] 500/500 VUs  0m51.0s/2m30.0s
+
+spike   [  35% ] 500/500 VUs  0m52.0s/2m30.0s
+
+spike   [  35% ] 500/500 VUs  0m53.0s/2m30.0s
+
+spike   [  36% ] 500/500 VUs  0m54.0s/2m30.0s
+
+spike   [  37% ] 500/500 VUs  0m55.0s/2m30.0s
+
+spike   [  37% ] 500/500 VUs  0m56.0s/2m30.0s
+
+spike   [  38% ] 500/500 VUs  0m57.0s/2m30.0s
+
+spike   [  39% ] 500/500 VUs  0m58.0s/2m30.0s
+
+spike   [  39% ] 500/500 VUs  0m59.0s/2m30.0s
+
+spike   [  40% ] 500/500 VUs  1m00.0s/2m30.0s
+
+spike   [  41% ] 500/500 VUs  1m01.0s/2m30.0s
+
+spike   [  41% ] 500/500 VUs  1m02.0s/2m30.0s
+
+spike   [  42% ] 500/500 VUs  1m03.0s/2m30.0s
+
+spike   [  43% ] 500/500 VUs  1m04.0s/2m30.0s
+
+spike   [  43% ] 500/500 VUs  1m05.0s/2m30.0s
+
+spike   [  44% ] 500/500 VUs  1m06.0s/2m30.0s
+
+spike   [  45% ] 500/500 VUs  1m07.0s/2m30.0s
+
+spike   [  45% ] 500/500 VUs  1m08.0s/2m30.0s
+
+spike   [  46% ] 500/500 VUs  1m09.0s/2m30.0s
+
+spike   [  47% ] 500/500 VUs  1m10.0s/2m30.0s
+
+spike   [  47% ] 500/500 VUs  1m11.0s/2m30.0s
+
+spike   [  48% ] 500/500 VUs  1m12.0s/2m30.0s
+
+spike   [  49% ] 500/500 VUs  1m13.0s/2m30.0s
+
+spike   [  49% ] 500/500 VUs  1m14.0s/2m30.0s
+
+spike   [  50% ] 500/500 VUs  1m15.0s/2m30.0s
+
+spike   [  51% ] 500/500 VUs  1m16.0s/2m30.0s
+
+spike   [  51% ] 500/500 VUs  1m17.0s/2m30.0s
+
+spike   [  52% ] 500/500 VUs  1m18.0s/2m30.0s
+
+spike   [  53% ] 500/500 VUs  1m19.0s/2m30.0s
+
+spike   [  53% ] 500/500 VUs  1m20.0s/2m30.0s
+
+spike   [  54% ] 500/500 VUs  1m21.0s/2m30.0s
+
+spike   [  55% ] 500/500 VUs  1m22.0s/2m30.0s
+
+spike   [  55% ] 500/500 VUs  1m23.0s/2m30.0s
+
+spike   [  56% ] 500/500 VUs  1m24.0s/2m30.0s
+
+spike   [  57% ] 500/500 VUs  1m25.0s/2m30.0s
+
+spike   [  57% ] 500/500 VUs  1m26.0s/2m30.0s
+
+spike   [  58% ] 500/500 VUs  1m27.0s/2m30.0s
+
+spike   [  59% ] 500/500 VUs  1m28.0s/2m30.0s
+
+spike   [  59% ] 500/500 VUs  1m29.0s/2m30.0s
+
+spike   [  60% ] 500/500 VUs  1m30.0s/2m30.0s
+
+spike   [  61% ] 500/500 VUs  1m31.0s/2m30.0s
+
+spike   [  61% ] 500/500 VUs  1m32.0s/2m30.0s
+
+spike   [  62% ] 500/500 VUs  1m33.0s/2m30.0s
+
+spike   [  63% ] 500/500 VUs  1m34.0s/2m30.0s
+
+spike   [  63% ] 500/500 VUs  1m35.0s/2m30.0s
+
+spike   [  64% ] 500/500 VUs  1m36.0s/2m30.0s
+
+spike   [  65% ] 500/500 VUs  1m37.0s/2m30.0s
+
+spike   [  65% ] 500/500 VUs  1m38.0s/2m30.0s
+
+spike   [  66% ] 500/500 VUs  1m39.0s/2m30.0s
+
+spike   [  67% ] 500/500 VUs  1m40.0s/2m30.0s
+
+spike   [  67% ] 500/500 VUs  1m41.0s/2m30.0s
+
+spike   [  68% ] 500/500 VUs  1m42.0s/2m30.0s
+
+spike   [  69% ] 500/500 VUs  1m43.0s/2m30.0s
+
+spike   [  69% ] 500/500 VUs  1m44.0s/2m30.0s
+
+spike   [  70% ] 500/500 VUs  1m45.0s/2m30.0s
+
+spike   [  71% ] 500/500 VUs  1m46.0s/2m30.0s
+
+spike   [  71% ] 500/500 VUs  1m47.0s/2m30.0s
+
+spike   [  72% ] 500/500 VUs  1m48.0s/2m30.0s
+
+spike   [  73% ] 500/500 VUs  1m49.0s/2m30.0s
+
+spike   [  73% ] 500/500 VUs  1m50.0s/2m30.0s
+
+spike   [  74% ] 486/500 VUs  1m51.0s/2m30.0s
+
+spike   [  75% ] 463/500 VUs  1m52.0s/2m30.0s
+
+spike   [  75% ] 442/500 VUs  1m53.0s/2m30.0s
+
+spike   [  76% ] 417/500 VUs  1m54.0s/2m30.0s
+
+spike   [  77% ] 394/500 VUs  1m55.0s/2m30.0s
+
+spike   [  77% ] 371/500 VUs  1m56.0s/2m30.0s
+
+spike   [  78% ] 349/500 VUs  1m57.0s/2m30.0s
+
+spike   [  79% ] 328/500 VUs  1m58.0s/2m30.0s
+
+spike   [  79% ] 301/500 VUs  1m59.0s/2m30.0s
+
+spike   [  80% ] 283/500 VUs  2m00.0s/2m30.0s
+
+spike   [  81% ] 260/500 VUs  2m01.0s/2m30.0s
+
+spike   [  81% ] 237/500 VUs  2m02.0s/2m30.0s
+
+spike   [  82% ] 214/500 VUs  2m03.0s/2m30.0s
+
+spike   [  83% ] 194/500 VUs  2m04.0s/2m30.0s
+
+spike   [  83% ] 170/500 VUs  2m05.0s/2m30.0s
+
+spike   [  84% ] 145/500 VUs  2m06.0s/2m30.0s
+
+spike   [  85% ] 125/500 VUs  2m07.0s/2m30.0s
+
+spike   [  85% ] 101/500 VUs  2m08.0s/2m30.0s
+
+spike   [  86% ] 081/500 VUs  2m09.0s/2m30.0s
+
+spike   [  87% ] 056/500 VUs  2m10.0s/2m30.0s
+
+spike   [  87% ] 049/500 VUs  2m11.0s/2m30.0s
+
+spike   [  88% ] 047/500 VUs  2m12.0s/2m30.0s
+
+spike   [  89% ] 044/500 VUs  2m13.0s/2m30.0s
+
+spike   [  89% ] 041/500 VUs  2m14.0s/2m30.0s
+
+spike   [  90% ] 039/500 VUs  2m15.0s/2m30.0s
+
+spike   [  91% ] 036/500 VUs  2m16.0s/2m30.0s
+
+spike   [  91% ] 034/500 VUs  2m17.0s/2m30.0s
+
+spike   [  92% ] 031/500 VUs  2m18.0s/2m30.0s
+
+spike   [  93% ] 029/500 VUs  2m19.0s/2m30.0s
+
+spike   [  93% ] 026/500 VUs  2m20.0s/2m30.0s
+
+spike   [  94% ] 023/500 VUs  2m21.0s/2m30.0s
+
+spike   [  95% ] 022/500 VUs  2m22.0s/2m30.0s
+
+spike   [  95% ] 018/500 VUs  2m23.0s/2m30.0s
+
+spike   [  96% ] 016/500 VUs  2m24.0s/2m30.0s
+
+spike   [  97% ] 014/500 VUs  2m25.0s/2m30.0s
+
+spike   [  97% ] 011/500 VUs  2m26.0s/2m30.0s
+
+spike   [  98% ] 009/500 VUs  2m27.0s/2m30.0s
+
+spike   [  99% ] 006/500 VUs  2m28.0s/2m30.0s
+
+spike   [  99% ] 004/500 VUs  2m29.0s/2m30.0s
+
+spike   [ 100% ] 002/500 VUs  2m30.0s/2m30.0s
+
+
+  █ THRESHOLDS 
+
+    evenue_list_latency
+    ✓ 'p(95)<200' p(95)=9.21ms
+
+    evenue_request_errors
+    ✓ 'rate<0.01' rate=0.00%
+
+    evenue_search_latency
+    ✓ 'p(95)<300' p(95)=12.22ms
+
+    http_req_duration
+    ✓ 'p(95)<200' p(95)=10.39ms
+
+    http_req_failed
+    ✓ 'rate<0.01' rate=0.00%
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 178136  1185.424626/s
+    checks_succeeded...: 100.00% 178136 out of 178136
+    checks_failed......: 0.00%   0 out of 178136
+
+    ✓ search: status 200
+    ✓ search: body is json
+    ✓ list: status 200
+    ✓ list: body is json
+    ✓ filter: status 200
+    ✓ filter: body is json
+    ✓ meta: status 200
+    ✓ meta: body is json
+
+    CUSTOM
+    evenue_filter_latency..........: min=211.2µs  avg=2.88ms   med=1.79ms   p(90)=5.97ms   p(95)=8.32ms   p(99)=16.25ms max=69.83ms 
+    evenue_list_latency............: min=45.11µs  avg=3.71ms   med=2.62ms   p(90)=6.93ms   p(95)=9.21ms   p(99)=17.75ms max=61.15ms 
+    evenue_meta_latency............: min=2.96ms   avg=6.33ms   med=4.99ms   p(90)=10.14ms  p(95)=12.83ms  p(99)=25.46ms max=75.92ms 
+    evenue_request_errors..........: 0.00%  0 out of 89068
+    evenue_search_latency..........: min=1.17ms   avg=5.7ms    med=4.42ms   p(90)=9.81ms   p(95)=12.22ms  p(99)=23.59ms max=85.26ms 
+
+    HTTP
+    http_req_duration..............: min=45.11µs  avg=4.22ms   med=3.14ms   p(90)=8.06ms   p(95)=10.39ms  p(99)=20.02ms max=85.26ms 
+      { expected_response:true }...: min=45.11µs  avg=4.22ms   med=3.14ms   p(90)=8.06ms   p(95)=10.39ms  p(99)=20.02ms max=85.26ms 
+    http_req_failed................: 0.00%  0 out of 89070
+    http_reqs......................: 89070  592.725622/s
+
+    EXECUTION
+    iteration_duration.............: min=201.26ms avg=503.88ms med=503.13ms p(90)=743.75ms p(95)=774.52ms p(99)=798.9ms max=853.69ms
+    iterations.....................: 89068  592.712313/s
+    vus............................: 2      min=2          max=500
+    vus_max........................: 500    min=500        max=500
+
+    NETWORK
+    data_received..................: 6.2 GB 42 MB/s
+    data_sent......................: 8.9 MB 59 kB/s
+
+
+
+
+spike ✓ [ 100% ] 000/500 VUs  2m30s

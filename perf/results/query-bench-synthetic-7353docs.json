@@ -1,0 +1,193 @@
+{
+  "generatedBy": "apps/api/scripts/query-bench.js",
+  "generatedAt": "2026-08-08T15:47:50.498Z",
+  "database": "evenue_bench",
+  "documentCount": 7353,
+  "iterationsPerShape": 300,
+  "missingIndexes": [],
+  "mongodVersion": "8.0.4",
+  "node": "v22.23.2",
+  "results": [
+    {
+      "shape": "upcoming-30d",
+      "params": {
+        "range": "30",
+        "limit": "50"
+      },
+      "p50": 0.461,
+      "p95": 0.925,
+      "p99": 1.395,
+      "max": 1.55,
+      "mean": 0.516,
+      "plan": "IXSCAN",
+      "index": "startTime_1",
+      "engine": "classic",
+      "nReturned": 50,
+      "totalKeysExamined": 50,
+      "totalDocsExamined": 50,
+      "serverExecutionTimeMillis": 0
+    },
+    {
+      "shape": "upcoming-7d",
+      "params": {
+        "range": "7",
+        "limit": "50"
+      },
+      "p50": 0.211,
+      "p95": 0.403,
+      "p99": 0.574,
+      "max": 1.679,
+      "mean": 0.243,
+      "plan": "IXSCAN",
+      "index": "startTime_1",
+      "engine": "classic",
+      "nReturned": 0,
+      "totalKeysExamined": 0,
+      "totalDocsExamined": 0,
+      "serverExecutionTimeMillis": 0
+    },
+    {
+      "shape": "all-time-paged",
+      "params": {
+        "range": "all",
+        "limit": "50",
+        "skip": "200"
+      },
+      "p50": 0.405,
+      "p95": 0.707,
+      "p99": 1.198,
+      "max": 1.358,
+      "mean": 0.459,
+      "plan": "IXSCAN",
+      "index": "startTime_1",
+      "engine": "classic",
+      "nReturned": 50,
+      "totalKeysExamined": 250,
+      "totalDocsExamined": 50,
+      "serverExecutionTimeMillis": 0
+    },
+    {
+      "shape": "filter-by-source",
+      "params": {
+        "range": "all",
+        "limit": "50",
+        "sourceName": "Alumni Calendar"
+      },
+      "p50": 0.354,
+      "p95": 0.669,
+      "p99": 0.97,
+      "max": 1.645,
+      "mean": 0.415,
+      "plan": "IXSCAN",
+      "index": "sourceName_startTime",
+      "engine": "classic",
+      "nReturned": 50,
+      "totalKeysExamined": 50,
+      "totalDocsExamined": 50,
+      "serverExecutionTimeMillis": 0
+    },
+    {
+      "shape": "filter-by-tag",
+      "params": {
+        "range": "all",
+        "limit": "50",
+        "tag": "alumni-mixer"
+      },
+      "p50": 0.422,
+      "p95": 0.664,
+      "p99": 0.818,
+      "max": 1.117,
+      "mean": 0.449,
+      "plan": "IXSCAN",
+      "index": "tags_startTime",
+      "engine": "classic",
+      "nReturned": 50,
+      "totalKeysExamined": 50,
+      "totalDocsExamined": 50,
+      "serverExecutionTimeMillis": 0
+    },
+    {
+      "shape": "text-search",
+      "params": {
+        "range": "all",
+        "limit": "50",
+        "q": "career fair"
+      },
+      "p50": 1.453,
+      "p95": 2.117,
+      "p99": 2.732,
+      "max": 4.569,
+      "mean": 1.539,
+      "plan": "TEXT_MATCH",
+      "index": "event_text_search",
+      "engine": "classic",
+      "nReturned": 50,
+      "totalKeysExamined": 2077,
+      "totalDocsExamined": 1710,
+      "serverExecutionTimeMillis": 1
+    },
+    {
+      "shape": "text-search-relevance",
+      "params": {
+        "range": "all",
+        "limit": "50",
+        "q": "career fair",
+        "sort": "relevance"
+      },
+      "p50": 2.04,
+      "p95": 2.614,
+      "p99": 3.178,
+      "max": 4.98,
+      "mean": 2.117,
+      "plan": "TEXT_MATCH",
+      "index": "event_text_search",
+      "engine": "classic",
+      "nReturned": 50,
+      "totalKeysExamined": 2077,
+      "totalDocsExamined": 1710,
+      "serverExecutionTimeMillis": 1
+    },
+    {
+      "shape": "text-search-windowed",
+      "params": {
+        "range": "30",
+        "limit": "50",
+        "q": "workshop"
+      },
+      "p50": 0.403,
+      "p95": 0.473,
+      "p99": 0.505,
+      "max": 0.519,
+      "mean": 0.409,
+      "plan": "TEXT_MATCH",
+      "index": "event_text_search",
+      "engine": "classic",
+      "nReturned": 18,
+      "totalKeysExamined": 284,
+      "totalDocsExamined": 568,
+      "serverExecutionTimeMillis": 0
+    },
+    {
+      "shape": "source-plus-window",
+      "params": {
+        "range": "30",
+        "limit": "50",
+        "sourceName": "Alumni Calendar"
+      },
+      "p50": 0.323,
+      "p95": 0.382,
+      "p99": 0.395,
+      "max": 0.42,
+      "mean": 0.325,
+      "plan": "IXSCAN",
+      "index": "sourceName_startTime",
+      "engine": "classic",
+      "nReturned": 50,
+      "totalKeysExamined": 50,
+      "totalDocsExamined": 50,
+      "serverExecutionTimeMillis": 0
+    }
+  ],
+  "worstP95": 2.614,
+  "collscans": []
+}
