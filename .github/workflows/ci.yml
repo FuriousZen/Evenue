@@ -1,0 +1,131 @@
+---
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    # Weekly, to catch source rot without hammering universities on every push.
+    - cron: "17 6 * * 1"
+
+# Cancel superseded runs on the same ref; a stale run's result is noise.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: test (${{ matrix.app }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [api, scraper, web]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          # The MongoDB Node driver v7 requires >= 20.19.0.
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: apps/${{ matrix.app }}/package-lock.json
+
+      # apps/api boots a real mongod via mongodb-memory-server. Caching the
+      # downloaded binary turns a ~90 MB download into a cache hit.
+      - name: Cache mongodb-memory-server binaries
+        if: matrix.app == 'api'
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/mongodb-binaries
+          key: mongod-${{ runner.os }}-${{ runner.arch }}-8.0.4
+
+      - run: npm ci
+        working-directory: apps/${{ matrix.app }}
+
+      - run: npm test
+        working-directory: apps/${{ matrix.app }}
+
+  infra:
+    name: infra lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install kubeconform
+        run: |
+          curl -sSL -o kubeconform.tar.gz \
+            https://github.com/yannh/kubeconform/releases/download/v0.8.0/kubeconform-linux-amd64.tar.gz
+          tar xzf kubeconform.tar.gz kubeconform
+          sudo install -m0755 kubeconform /usr/local/bin/kubeconform
+
+      - name: Install hadolint
+        run: |
+          curl -sSL -o hadolint \
+            https://github.com/hadolint/hadolint/releases/download/v2.15.1/hadolint-linux-x86_64
+          sudo install -m0755 hadolint /usr/local/bin/hadolint
+
+      - name: Install yamllint
+        run: pipx install yamllint
+
+      # Validate against the OLDEST supported cluster as well as the newest:
+      # a manifest valid on 1.36 can use fields that do not exist on 1.34.
+      - name: Validate manifests
+        run: |
+          for v in 1.34.0 1.35.0 1.36.0; do
+            echo "== kubernetes $v"
+            kubeconform -strict -summary -kubernetes-version "$v" infra/k8s/evenue.yaml
+          done
+
+      - name: yamllint
+        run: yamllint -c infra/k8s/.yamllint infra/k8s/evenue.yaml docker-compose.yml
+
+      - name: hadolint
+        run: hadolint apps/api/Dockerfile apps/scraper/Dockerfile apps/web/Dockerfile
+
+      # The committed Secret is a placeholder. If REPLACE_ME ever disappears,
+      # someone has put a real-looking credential in the manifest.
+      - name: Assert the committed Secret is still a placeholder
+        run: |
+          grep -q 'REPLACE_ME' infra/k8s/evenue.yaml \
+            || { echo "::error::infra/k8s/evenue.yaml no longer contains the REPLACE_ME placeholder"; exit 1; }
+
+  build-web:
+    name: web production build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - run: npm ci
+        working-directory: apps/web
+      - run: npm run build
+        working-directory: apps/web
+
+  # Not run on pull requests: it makes ~113 outbound requests to university
+  # websites, so it is scheduled rather than per-commit.
+  verify-sources:
+    name: source registry reachability
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: apps/scraper/package-lock.json
+      - run: npm ci
+        working-directory: apps/scraper
+      # Exits non-zero when an ACTIVE source is unreachable, so registry rot
+      # is surfaced instead of quietly shrinking the working-source count.
+      - run: npm run verify:sources
+        working-directory: apps/scraper
