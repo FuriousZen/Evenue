@@ -1,0 +1,665 @@
+{
+  "description": "Hand-labelled event-pair corpus for measuring fuzzy-dedup precision and recall. Each pair is labelled `duplicate: true` (the two listings describe the SAME real-world event, as a human reader would judge) or `duplicate: false`. Negatives are deliberately hard: same series on a different date, sibling sessions, and same-venue-same-day-different-event cases. Easy negatives (two unrelated events) are almost free to classify correctly and would inflate precision, so they are a small minority here. Titles/venues are modelled on real US campus listing conventions.",
+  "labelling_policy": "A pair is a duplicate iff a student browsing the dashboard would be annoyed to see both rows. Recurring instances of a series on different dates are NOT duplicates. Multi-day fairs split into Day 1 / Day 2 are NOT duplicates. Sessions of the same workshop at different times on the same day are NOT duplicates.",
+  "pairs": [
+    {
+      "id": "pos-whitespace-01",
+      "duplicate": true,
+      "category": "whitespace_case",
+      "a": { "title": "Fall Career Fair", "startTime": "2026-09-24T14:00:00Z", "location": "John Paul Jones Arena", "org": "UVA Career Center" },
+      "b": { "title": "  fall   career  fair ", "startTime": "2026-09-24T14:00:00Z", "location": "John Paul Jones Arena", "org": "UVA Career Center" }
+    },
+    {
+      "id": "pos-punct-01",
+      "duplicate": true,
+      "category": "punctuation",
+      "a": { "title": "Engineering & Technology Career Fair", "startTime": "2026-09-25T15:00:00Z", "location": "Newcomb Hall Ballroom", "org": "School of Engineering" },
+      "b": { "title": "Engineering and Technology Career Fair", "startTime": "2026-09-25T15:00:00Z", "location": "Newcomb Hall Ballroom", "org": "School of Engineering" }
+    },
+    {
+      "id": "pos-punct-02",
+      "duplicate": true,
+      "category": "punctuation",
+      "a": { "title": "Grad School 101: Applying to Ph.D. Programs", "startTime": "2026-10-06T21:00:00Z", "location": "Clemons Library 407", "org": "Career Center" },
+      "b": { "title": "Grad School 101 - Applying to PhD Programs", "startTime": "2026-10-06T21:00:00Z", "location": "Clemons Library 407", "org": "Career Center" }
+    },
+    {
+      "id": "pos-unicode-01",
+      "duplicate": true,
+      "category": "unicode",
+      "a": { "title": "Résumé Review Drop-In", "startTime": "2026-09-15T17:00:00Z", "location": "Bryant Hall", "org": "Career Center" },
+      "b": { "title": "Resume Review Drop In", "startTime": "2026-09-15T17:00:00Z", "location": "Bryant Hall", "org": "Career Center" }
+    },
+    {
+      "id": "pos-unicode-02",
+      "duplicate": true,
+      "category": "unicode",
+      "a": { "title": "Employer Panel — Consulting Careers", "startTime": "2026-10-01T22:30:00Z", "location": "Rouss Hall 403", "org": "McIntire School of Commerce" },
+      "b": { "title": "Employer Panel - Consulting Careers", "startTime": "2026-10-01T22:30:00Z", "location": "Rouss Hall 403", "org": "McIntire School of Commerce" }
+    },
+    {
+      "id": "pos-abbrev-01",
+      "duplicate": true,
+      "category": "abbreviation",
+      "a": { "title": "CS Career Fair 2026", "startTime": "2026-09-30T16:00:00Z", "location": "Rice Hall", "org": "Computer Science" },
+      "b": { "title": "Computer Science Career Fair 2026", "startTime": "2026-09-30T16:00:00Z", "location": "Rice Hall", "org": "Computer Science" }
+    },
+    {
+      "id": "pos-abbrev-02",
+      "duplicate": true,
+      "category": "abbreviation",
+      "a": { "title": "Robotics Club GBM", "startTime": "2026-09-17T23:00:00Z", "location": "Thornton Hall E316", "org": "Robotics Club" },
+      "b": { "title": "Robotics Club General Body Meeting", "startTime": "2026-09-17T23:00:00Z", "location": "Thornton Hall E316", "org": "Robotics Club" }
+    },
+    {
+      "id": "pos-abbrev-03",
+      "duplicate": true,
+      "category": "abbreviation",
+      "a": { "title": "ECE Dept Seminar: Low-Power Circuits", "startTime": "2026-10-08T19:00:00Z", "location": "Thornton Hall", "org": "Electrical and Computer Engineering" },
+      "b": { "title": "Electrical and Computer Engineering Department Seminar: Low Power Circuits", "startTime": "2026-10-08T19:00:00Z", "location": "Thornton Hall", "org": "ECE" }
+    },
+    {
+      "id": "pos-abbrev-04",
+      "duplicate": true,
+      "category": "abbreviation",
+      "a": { "title": "UVA Startup Info Session", "startTime": "2026-09-22T20:00:00Z", "location": "Darden School", "org": "i.Lab" },
+      "b": { "title": "University of Virginia Startup Information Session", "startTime": "2026-09-22T20:00:00Z", "location": "Darden School", "org": "iLab" }
+    },
+    {
+      "id": "pos-venue-01",
+      "duplicate": true,
+      "category": "venue_variant",
+      "a": { "title": "Nonprofit and Public Service Career Fair", "startTime": "2026-10-14T15:00:00Z", "location": "Newcomb Hall, Rm 389", "org": "Career Center" },
+      "b": { "title": "Nonprofit and Public Service Career Fair", "startTime": "2026-10-14T15:00:00Z", "location": "Newcomb Hall Room 389", "org": "Career Center" }
+    },
+    {
+      "id": "pos-venue-02",
+      "duplicate": true,
+      "category": "venue_variant",
+      "a": { "title": "Fall Involvement Fair", "startTime": "2026-09-03T19:00:00Z", "location": "The Lawn", "org": "Student Council" },
+      "b": { "title": "Fall Involvement Fair", "startTime": "2026-09-03T19:00:00Z", "location": "Lawn", "org": "Student Council" }
+    },
+    {
+      "id": "pos-venue-03",
+      "duplicate": true,
+      "category": "venue_variant",
+      "a": { "title": "Data Science Industry Night", "startTime": "2026-10-20T22:00:00Z", "location": "Newcomb Hall Ballroom", "org": "School of Data Science" },
+      "b": { "title": "Data Science Industry Night", "startTime": "2026-10-20T22:00:00Z", "location": "Newcomb Hall Ballroom, 3rd Floor, 1405 University Ave", "org": "School of Data Science" }
+    },
+    {
+      "id": "pos-venue-04",
+      "duplicate": true,
+      "category": "venue_variant",
+      "a": { "title": "Pre-Health Advising Workshop", "startTime": "2026-09-11T18:00:00Z", "location": "Wilson Hall Auditorium", "org": "Office of Pre-Professional Advising" },
+      "b": { "title": "Pre-Health Advising Workshop", "startTime": "2026-09-11T18:00:00Z", "location": "Wilson Hall Aud.", "org": "Pre-Professional Advising" }
+    },
+    {
+      "id": "pos-venue-missing-01",
+      "duplicate": true,
+      "category": "missing_field",
+      "a": { "title": "Actuarial Science Info Session", "startTime": "2026-10-02T20:00:00Z", "location": "", "org": "" },
+      "b": { "title": "Actuarial Science Information Session", "startTime": "2026-10-02T20:00:00Z", "location": "Monroe Hall 130", "org": "Department of Statistics" }
+    },
+    {
+      "id": "pos-time-05min-01",
+      "duplicate": true,
+      "category": "time_offset",
+      "a": { "title": "Employer Info Session: Capital One", "startTime": "2026-09-18T22:00:00Z", "location": "Rice Hall 130", "org": "Career Center" },
+      "b": { "title": "Employer Info Session: Capital One", "startTime": "2026-09-18T22:05:00Z", "location": "Rice Hall 130", "org": "Career Center" }
+    },
+    {
+      "id": "pos-time-30min-01",
+      "duplicate": true,
+      "category": "time_offset",
+      "a": { "title": "Society of Women Engineers Kickoff", "startTime": "2026-09-09T23:00:00Z", "location": "Thornton Hall Stacks", "org": "Society of Women Engineers" },
+      "b": { "title": "Society of Women Engineers Kickoff", "startTime": "2026-09-09T23:30:00Z", "location": "Thornton Hall Stacks", "org": "SWE" }
+    },
+    {
+      "id": "pos-time-60min-01",
+      "duplicate": true,
+      "category": "time_offset",
+      "a": { "title": "Blockchain Club Speaker Series: Zero Knowledge Proofs", "startTime": "2026-10-15T23:00:00Z", "location": "Rice Hall 340", "org": "Blockchain Club" },
+      "b": { "title": "Blockchain Club Speaker Series: Zero-Knowledge Proofs", "startTime": "2026-10-16T00:00:00Z", "location": "Rice Hall 340", "org": "Blockchain Club at UVA" }
+    },
+    {
+      "id": "pos-suffix-01",
+      "duplicate": true,
+      "category": "extra_suffix",
+      "a": { "title": "Fall Career Fair", "startTime": "2026-09-24T14:00:00Z", "location": "John Paul Jones Arena", "org": "Career Center" },
+      "b": { "title": "Fall Career Fair | UVA Career Center", "startTime": "2026-09-24T14:00:00Z", "location": "John Paul Jones Arena", "org": "Career Center" }
+    },
+    {
+      "id": "pos-suffix-02",
+      "duplicate": true,
+      "category": "extra_suffix",
+      "a": { "title": "Machine Learning Reading Group", "startTime": "2026-09-29T20:00:00Z", "location": "Rice Hall 504", "org": "Computer Science" },
+      "b": { "title": "Machine Learning Reading Group (All Welcome, Free Pizza)", "startTime": "2026-09-29T20:00:00Z", "location": "Rice Hall 504", "org": "Computer Science" }
+    },
+    {
+      "id": "pos-prefix-01",
+      "duplicate": true,
+      "category": "extra_prefix",
+      "a": { "title": "Mock Interview Marathon", "startTime": "2026-10-27T14:00:00Z", "location": "Bryant Hall", "org": "Career Center" },
+      "b": { "title": "[CANCELLED RAIN DATE] Mock Interview Marathon", "startTime": "2026-10-27T14:00:00Z", "location": "Bryant Hall", "org": "Career Center" }
+    },
+    {
+      "id": "pos-reorder-01",
+      "duplicate": true,
+      "category": "word_order",
+      "a": { "title": "Career Fair: Engineering and Technology", "startTime": "2026-09-25T15:00:00Z", "location": "JPJ Arena", "org": "Career Center" },
+      "b": { "title": "Engineering and Technology Career Fair", "startTime": "2026-09-25T15:00:00Z", "location": "JPJ Arena", "org": "Career Center" }
+    },
+    {
+      "id": "pos-reorder-02",
+      "duplicate": true,
+      "category": "word_order",
+      "a": { "title": "Deloitte Information Session for Undergraduates", "startTime": "2026-10-05T22:00:00Z", "location": "Rouss Hall", "org": "McIntire" },
+      "b": { "title": "Undergraduate Information Session: Deloitte", "startTime": "2026-10-05T22:00:00Z", "location": "Rouss Hall", "org": "McIntire" }
+    },
+    {
+      "id": "pos-typo-01",
+      "duplicate": true,
+      "category": "typo",
+      "a": { "title": "Entrepreneurship Workshop Series", "startTime": "2026-09-19T18:00:00Z", "location": "Darden", "org": "i.Lab" },
+      "b": { "title": "Entrepeneurship Workshop Series", "startTime": "2026-09-19T18:00:00Z", "location": "Darden", "org": "i.Lab" }
+    },
+    {
+      "id": "pos-typo-02",
+      "duplicate": true,
+      "category": "typo",
+      "a": { "title": "International Student Career Workshop", "startTime": "2026-10-09T19:00:00Z", "location": "Newcomb Hall", "org": "ISO" },
+      "b": { "title": "Internatonal Students Career Workshop", "startTime": "2026-10-09T19:00:00Z", "location": "Newcomb Hall", "org": "International Studies Office" }
+    },
+    {
+      "id": "pos-plural-01",
+      "duplicate": true,
+      "category": "word_form",
+      "a": { "title": "Alumni Networking Night", "startTime": "2026-10-22T23:00:00Z", "location": "Alumni Hall", "org": "UVA Alumni Association" },
+      "b": { "title": "Alumni Networking Nights", "startTime": "2026-10-22T23:00:00Z", "location": "Alumni Hall", "org": "Alumni Assoc" }
+    },
+    {
+      "id": "pos-org-variant-01",
+      "duplicate": true,
+      "category": "org_variant",
+      "a": { "title": "Fall Involvement Fair", "startTime": "2026-09-03T19:00:00Z", "location": "The Lawn", "org": "Student Activities Center" },
+      "b": { "title": "Fall Involvement Fair", "startTime": "2026-09-03T19:00:00Z", "location": "The Lawn", "org": "University of Virginia Student Activities Center" }
+    },
+    {
+      "id": "pos-org-missing-01",
+      "duplicate": true,
+      "category": "missing_field",
+      "a": { "title": "Public Health Career Panel", "startTime": "2026-10-13T20:00:00Z", "location": "Pinn Hall", "org": "" },
+      "b": { "title": "Public Health Career Panel", "startTime": "2026-10-13T20:15:00Z", "location": "Pinn Hall Conference Center", "org": "School of Medicine" }
+    },
+    {
+      "id": "pos-title-truncated-01",
+      "duplicate": true,
+      "category": "truncation",
+      "a": { "title": "Annual Fall Job and Internship Fair for All Majors", "startTime": "2026-09-24T14:00:00Z", "location": "JPJ Arena", "org": "Career Center" },
+      "b": { "title": "Annual Fall Job and Internship Fair", "startTime": "2026-09-24T14:00:00Z", "location": "JPJ Arena", "org": "Career Center" }
+    },
+    {
+      "id": "pos-title-truncated-02",
+      "duplicate": true,
+      "category": "truncation",
+      "a": { "title": "Women in Computing Mentorship Kickoff Dinner", "startTime": "2026-09-16T23:00:00Z", "location": "Rice Hall Atrium", "org": "Women in Computing Sciences" },
+      "b": { "title": "Women in Computing Mentorship Kickoff", "startTime": "2026-09-16T23:00:00Z", "location": "Rice Hall Atrium", "org": "WCS" }
+    },
+    {
+      "id": "pos-case-only-01",
+      "duplicate": true,
+      "category": "whitespace_case",
+      "a": { "title": "SPRING RECRUITING KICKOFF", "startTime": "2027-01-21T21:00:00Z", "location": "Newcomb Theater", "org": "Career Center" },
+      "b": { "title": "Spring Recruiting Kickoff", "startTime": "2027-01-21T21:00:00Z", "location": "Newcomb Theater", "org": "Career Center" }
+    },
+    {
+      "id": "pos-html-entity-01",
+      "duplicate": true,
+      "category": "punctuation",
+      "a": { "title": "Arts & Sciences Career Night", "startTime": "2026-10-29T22:00:00Z", "location": "Minor Hall", "org": "College of Arts & Sciences" },
+      "b": { "title": "Arts and Sciences Career Night", "startTime": "2026-10-29T22:00:00Z", "location": "Minor Hall", "org": "College of Arts and Sciences" }
+    },
+    {
+      "id": "pos-tz-rollover-01",
+      "duplicate": true,
+      "category": "time_offset",
+      "a": { "title": "Late Night Hackathon Kickoff", "startTime": "2026-10-23T23:30:00Z", "location": "Rice Hall", "org": "HackUVA" },
+      "b": { "title": "Late Night Hackathon Kickoff", "startTime": "2026-10-24T00:30:00Z", "location": "Rice Hall", "org": "Hack UVA" }
+    },
+    {
+      "id": "pos-series-name-01",
+      "duplicate": true,
+      "category": "extra_suffix",
+      "a": { "title": "Distinguished Lecture: Quantum Computing Today", "startTime": "2026-11-05T20:00:00Z", "location": "Chemistry Building 402", "org": "Physics" },
+      "b": { "title": "Quantum Computing Today (Distinguished Lecture Series)", "startTime": "2026-11-05T20:00:00Z", "location": "Chemistry Bldg 402", "org": "Department of Physics" }
+    },
+    {
+      "id": "pos-numeral-01",
+      "duplicate": true,
+      "category": "word_form",
+      "a": { "title": "3rd Annual Diversity in Tech Summit", "startTime": "2026-11-12T14:00:00Z", "location": "Newcomb Hall Ballroom", "org": "NSBE" },
+      "b": { "title": "3rd Annual Diversity in Tech Summit ", "startTime": "2026-11-12T14:00:00Z", "location": "Newcomb Ballroom", "org": "National Society of Black Engineers" }
+    },
+    {
+      "id": "pos-colon-01",
+      "duplicate": true,
+      "category": "punctuation",
+      "a": { "title": "Workshop: Negotiating Your First Offer", "startTime": "2026-10-30T19:00:00Z", "location": "Bryant Hall 103", "org": "Career Center" },
+      "b": { "title": "Negotiating Your First Offer Workshop", "startTime": "2026-10-30T19:00:00Z", "location": "Bryant Hall 103", "org": "Career Center" }
+    },
+    {
+      "id": "pos-virtual-01",
+      "duplicate": true,
+      "category": "extra_suffix",
+      "a": { "title": "Virtual Employer Chat: Northrop Grumman", "startTime": "2026-10-07T18:00:00Z", "location": "Zoom", "org": "Career Center" },
+      "b": { "title": "Employer Chat: Northrop Grumman", "startTime": "2026-10-07T18:00:00Z", "location": "Zoom", "org": "UVA Career Center" }
+    },
+    {
+      "id": "pos-org-only-diff-01",
+      "duplicate": true,
+      "category": "org_variant",
+      "a": { "title": "Consulting Case Interview Bootcamp", "startTime": "2026-09-26T14:00:00Z", "location": "Rouss Hall 410", "org": "Consulting Club" },
+      "b": { "title": "Consulting Case Interview Bootcamp", "startTime": "2026-09-26T14:00:00Z", "location": "Rouss Hall 410", "org": "UVA Consulting Club" }
+    },
+    {
+      "id": "pos-ampersand-slash-01",
+      "duplicate": true,
+      "category": "punctuation",
+      "a": { "title": "Resume/Cover Letter Lab", "startTime": "2026-09-10T17:00:00Z", "location": "Clemons Library", "org": "Career Center" },
+      "b": { "title": "Resume and Cover Letter Lab", "startTime": "2026-09-10T17:00:00Z", "location": "Clemons Library", "org": "Career Center" }
+    },
+    {
+      "id": "pos-possessive-01",
+      "duplicate": true,
+      "category": "punctuation",
+      "a": { "title": "Dean's Roundtable on Careers in Policy", "startTime": "2026-11-03T21:00:00Z", "location": "Garrett Hall", "org": "Batten School" },
+      "b": { "title": "Deans Roundtable on Careers in Policy", "startTime": "2026-11-03T21:00:00Z", "location": "Garrett Hall", "org": "Frank Batten School" }
+    },
+    {
+      "id": "pos-longtitle-01",
+      "duplicate": true,
+      "category": "truncation",
+      "a": { "title": "Fall 2026 Graduate and Professional School Fair", "startTime": "2026-10-16T15:00:00Z", "location": "Newcomb Hall Ballroom", "org": "Career Center" },
+      "b": { "title": "Fall 2026 Graduate & Professional School Fair - Meet Representatives from 60+ Programs", "startTime": "2026-10-16T15:00:00Z", "location": "Newcomb Hall Ballroom", "org": "Career Center" }
+    },
+    {
+      "id": "pos-department-prefix-01",
+      "duplicate": true,
+      "category": "extra_prefix",
+      "a": { "title": "Statistics Colloquium: Causal Inference at Scale", "startTime": "2026-10-21T19:30:00Z", "location": "Halsey Hall 123", "org": "Statistics" },
+      "b": { "title": "Causal Inference at Scale", "startTime": "2026-10-21T19:30:00Z", "location": "Halsey Hall 123", "org": "Department of Statistics" }
+    },
+    {
+      "id": "pos-nbsp-01",
+      "duplicate": true,
+      "category": "whitespace_case",
+      "a": { "title": "Career Fair Prep Night", "startTime": "2026-09-22T23:00:00Z", "location": "Newcomb Hall", "org": "Career Center" },
+      "b": { "title": "Career Fair Prep Night", "startTime": "2026-09-22T23:00:00Z", "location": "Newcomb Hall", "org": "Career Center" }
+    },
+    {
+      "id": "pos-smartquote-01",
+      "duplicate": true,
+      "category": "unicode",
+      "a": { "title": "“What I Wish I Knew” Alumni Panel", "startTime": "2026-11-10T23:00:00Z", "location": "Alumni Hall", "org": "Alumni Association" },
+      "b": { "title": "\"What I Wish I Knew\" Alumni Panel", "startTime": "2026-11-10T23:00:00Z", "location": "Alumni Hall", "org": "UVA Alumni Association" }
+    },
+    {
+      "id": "pos-mixed-01",
+      "duplicate": true,
+      "category": "combined",
+      "a": { "title": "ENGR Grad Info Session", "startTime": "2026-10-12T20:00:00Z", "location": "Thornton Hall A120", "org": "SEAS" },
+      "b": { "title": "Engineering Graduate Information Session", "startTime": "2026-10-12T20:10:00Z", "location": "Thornton Hall, Room A120", "org": "School of Engineering and Applied Science" }
+    },
+    {
+      "id": "pos-mixed-02",
+      "duplicate": true,
+      "category": "combined",
+      "a": { "title": "Chem Dept Career Chat", "startTime": "2026-09-23T18:00:00Z", "location": "Chemistry Bldg Rm 206", "org": "Chemistry" },
+      "b": { "title": "Chemistry Department Career Chat", "startTime": "2026-09-23T18:20:00Z", "location": "Chemistry Building Room 206", "org": "Department of Chemistry" }
+    },
+    {
+      "id": "pos-mixed-03",
+      "duplicate": true,
+      "category": "combined",
+      "a": { "title": "Intl Student Job Fair", "startTime": "2026-10-28T15:00:00Z", "location": "Newcomb Ballrm", "org": "ISO" },
+      "b": { "title": "International Student Job Fair", "startTime": "2026-10-28T15:00:00Z", "location": "Newcomb Ballroom", "org": "International Studies Office" }
+    },
+    {
+      "id": "pos-rsvp-noise-01",
+      "duplicate": true,
+      "category": "extra_suffix",
+      "a": { "title": "Tech Talk: Building Reliable Systems", "startTime": "2026-11-17T22:00:00Z", "location": "Rice Hall 130", "org": "ACM" },
+      "b": { "title": "Tech Talk: Building Reliable Systems - RSVP Required", "startTime": "2026-11-17T22:00:00Z", "location": "Rice Hall 130", "org": "ACM at UVA" }
+    },
+    {
+      "id": "pos-year-suffix-01",
+      "duplicate": true,
+      "category": "extra_suffix",
+      "a": { "title": "Spring Involvement Fair", "startTime": "2027-01-28T19:00:00Z", "location": "Student Activities Building", "org": "Student Council" },
+      "b": { "title": "Spring Involvement Fair 2027", "startTime": "2027-01-28T19:00:00Z", "location": "Student Activities Bldg", "org": "Student Council" }
+    },
+    {
+      "id": "pos-theatre-01",
+      "duplicate": true,
+      "category": "venue_variant",
+      "a": { "title": "Student Film Showcase", "startTime": "2026-11-20T23:00:00Z", "location": "Culbreth Theatre", "org": "Drama Department" },
+      "b": { "title": "Student Film Showcase", "startTime": "2026-11-20T23:00:00Z", "location": "Culbreth Theater", "org": "Department of Drama" }
+    },
+    {
+      "id": "pos-center-01",
+      "duplicate": true,
+      "category": "venue_variant",
+      "a": { "title": "Sustainability Career Expo", "startTime": "2026-10-19T15:00:00Z", "location": "Environmental Sciences Centre", "org": "Office for Sustainability" },
+      "b": { "title": "Sustainability Career Exposition", "startTime": "2026-10-19T15:00:00Z", "location": "Environmental Sciences Center", "org": "Office for Sustainability" }
+    },
+
+    {
+      "id": "neg-series-week-01",
+      "duplicate": false,
+      "category": "recurring_series",
+      "a": { "title": "Resume Review Drop-In", "startTime": "2026-09-15T17:00:00Z", "location": "Bryant Hall", "org": "Career Center" },
+      "b": { "title": "Resume Review Drop-In", "startTime": "2026-09-22T17:00:00Z", "location": "Bryant Hall", "org": "Career Center" }
+    },
+    {
+      "id": "neg-series-week-02",
+      "duplicate": false,
+      "category": "recurring_series",
+      "a": { "title": "Machine Learning Reading Group", "startTime": "2026-09-29T20:00:00Z", "location": "Rice Hall 504", "org": "Computer Science" },
+      "b": { "title": "Machine Learning Reading Group", "startTime": "2026-10-06T20:00:00Z", "location": "Rice Hall 504", "org": "Computer Science" }
+    },
+    {
+      "id": "neg-series-day-01",
+      "duplicate": false,
+      "category": "recurring_series",
+      "a": { "title": "Robotics Club General Body Meeting", "startTime": "2026-09-17T23:00:00Z", "location": "Thornton Hall E316", "org": "Robotics Club" },
+      "b": { "title": "Robotics Club General Body Meeting", "startTime": "2026-09-18T23:00:00Z", "location": "Thornton Hall E316", "org": "Robotics Club" }
+    },
+    {
+      "id": "neg-multiday-01",
+      "duplicate": false,
+      "category": "sibling_session",
+      "a": { "title": "Fall Career Fair - Day 1: Engineering and Technology", "startTime": "2026-09-24T14:00:00Z", "location": "JPJ Arena", "org": "Career Center" },
+      "b": { "title": "Fall Career Fair - Day 2: All Majors", "startTime": "2026-09-25T14:00:00Z", "location": "JPJ Arena", "org": "Career Center" }
+    },
+    {
+      "id": "neg-sessions-sameday-01",
+      "duplicate": false,
+      "category": "sibling_session",
+      "a": { "title": "Mock Interview Session A", "startTime": "2026-10-27T14:00:00Z", "location": "Bryant Hall 103", "org": "Career Center" },
+      "b": { "title": "Mock Interview Session B", "startTime": "2026-10-27T18:00:00Z", "location": "Bryant Hall 103", "org": "Career Center" }
+    },
+    {
+      "id": "neg-sessions-sameday-02",
+      "duplicate": false,
+      "category": "sibling_session",
+      "a": { "title": "Grad School 101: Part 1 - Choosing Programs", "startTime": "2026-10-06T21:00:00Z", "location": "Clemons 407", "org": "Career Center" },
+      "b": { "title": "Grad School 101: Part 2 - Writing Your Statement", "startTime": "2026-10-06T23:00:00Z", "location": "Clemons 407", "org": "Career Center" }
+    },
+    {
+      "id": "neg-season-01",
+      "duplicate": false,
+      "category": "different_event",
+      "a": { "title": "Fall Involvement Fair", "startTime": "2026-09-03T19:00:00Z", "location": "The Lawn", "org": "Student Council" },
+      "b": { "title": "Spring Involvement Fair", "startTime": "2026-09-03T19:00:00Z", "location": "The Lawn", "org": "Student Council" }
+    },
+    {
+      "id": "neg-season-02",
+      "duplicate": false,
+      "category": "different_event",
+      "a": { "title": "Fall Career Fair", "startTime": "2026-09-24T14:00:00Z", "location": "JPJ Arena", "org": "Career Center" },
+      "b": { "title": "Spring Career Fair", "startTime": "2026-09-24T14:00:00Z", "location": "JPJ Arena", "org": "Career Center" }
+    },
+    {
+      "id": "neg-company-01",
+      "duplicate": false,
+      "category": "different_event",
+      "a": { "title": "Employer Info Session: Capital One", "startTime": "2026-09-18T22:00:00Z", "location": "Rice Hall 130", "org": "Career Center" },
+      "b": { "title": "Employer Info Session: Deloitte", "startTime": "2026-09-18T22:00:00Z", "location": "Rice Hall 130", "org": "Career Center" }
+    },
+    {
+      "id": "neg-company-02",
+      "duplicate": false,
+      "category": "different_event",
+      "a": { "title": "Virtual Employer Chat: Northrop Grumman", "startTime": "2026-10-07T18:00:00Z", "location": "Zoom", "org": "Career Center" },
+      "b": { "title": "Virtual Employer Chat: Booz Allen Hamilton", "startTime": "2026-10-07T18:00:00Z", "location": "Zoom", "org": "Career Center" }
+    },
+    {
+      "id": "neg-department-01",
+      "duplicate": false,
+      "category": "different_event",
+      "a": { "title": "Chemistry Department Career Chat", "startTime": "2026-09-23T18:00:00Z", "location": "Chemistry Building 206", "org": "Chemistry" },
+      "b": { "title": "Physics Department Career Chat", "startTime": "2026-09-23T18:00:00Z", "location": "Physics Building 206", "org": "Physics" }
+    },
+    {
+      "id": "neg-department-02",
+      "duplicate": false,
+      "category": "different_event",
+      "a": { "title": "Computer Science Graduate Information Session", "startTime": "2026-10-12T20:00:00Z", "location": "Rice Hall 130", "org": "Computer Science" },
+      "b": { "title": "Biomedical Engineering Graduate Information Session", "startTime": "2026-10-12T20:00:00Z", "location": "Rice Hall 130", "org": "Biomedical Engineering" }
+    },
+    {
+      "id": "neg-topic-01",
+      "duplicate": false,
+      "category": "different_event",
+      "a": { "title": "Distinguished Lecture: Quantum Computing Today", "startTime": "2026-11-05T20:00:00Z", "location": "Chemistry Building 402", "org": "Physics" },
+      "b": { "title": "Distinguished Lecture: Dark Matter Detection", "startTime": "2026-11-05T20:00:00Z", "location": "Chemistry Building 402", "org": "Physics" }
+    },
+    {
+      "id": "neg-level-01",
+      "duplicate": false,
+      "category": "different_event",
+      "a": { "title": "Undergraduate Research Symposium", "startTime": "2026-11-13T15:00:00Z", "location": "Newcomb Hall Ballroom", "org": "Office of Undergraduate Research" },
+      "b": { "title": "Graduate Research Symposium", "startTime": "2026-11-13T15:00:00Z", "location": "Newcomb Hall Ballroom", "org": "Graduate School" }
+    },
+    {
+      "id": "neg-level-02",
+      "duplicate": false,
+      "category": "different_event",
+      "a": { "title": "Beginner Python Workshop", "startTime": "2026-09-30T22:00:00Z", "location": "Clemons Library 322", "org": "Data Science Club" },
+      "b": { "title": "Advanced Python Workshop", "startTime": "2026-09-30T22:00:00Z", "location": "Clemons Library 322", "org": "Data Science Club" }
+    },
+    {
+      "id": "neg-number-01",
+      "duplicate": false,
+      "category": "different_event",
+      "a": { "title": "Career Fair Prep Night 1", "startTime": "2026-09-22T23:00:00Z", "location": "Newcomb Hall", "org": "Career Center" },
+      "b": { "title": "Career Fair Prep Night 2", "startTime": "2026-09-23T23:00:00Z", "location": "Newcomb Hall", "org": "Career Center" }
+    },
+    {
+      "id": "neg-sport-01",
+      "duplicate": false,
+      "category": "different_event",
+      "a": { "title": "Men's Basketball vs Duke", "startTime": "2026-12-05T00:00:00Z", "location": "John Paul Jones Arena", "org": "Athletics" },
+      "b": { "title": "Women's Basketball vs Duke", "startTime": "2026-12-05T00:00:00Z", "location": "John Paul Jones Arena", "org": "Athletics" }
+    },
+    {
+      "id": "neg-unrelated-01",
+      "duplicate": false,
+      "category": "unrelated",
+      "a": { "title": "Fall Career Fair", "startTime": "2026-09-24T14:00:00Z", "location": "JPJ Arena", "org": "Career Center" },
+      "b": { "title": "Intramural Soccer Sign-Ups", "startTime": "2026-09-24T14:00:00Z", "location": "Carr's Hill Field", "org": "IM-Rec Sports" }
+    },
+    {
+      "id": "neg-unrelated-02",
+      "duplicate": false,
+      "category": "unrelated",
+      "a": { "title": "Blockchain Club Speaker Series", "startTime": "2026-10-15T23:00:00Z", "location": "Rice Hall 340", "org": "Blockchain Club" },
+      "b": { "title": "Fall Choral Concert", "startTime": "2026-10-15T23:00:00Z", "location": "Old Cabell Hall", "org": "Music Department" }
+    },
+    {
+      "id": "neg-unrelated-03",
+      "duplicate": false,
+      "category": "unrelated",
+      "a": { "title": "Resume Review Drop-In", "startTime": "2026-09-15T17:00:00Z", "location": "Bryant Hall", "org": "Career Center" },
+      "b": { "title": "Yoga on the Lawn", "startTime": "2026-09-15T17:00:00Z", "location": "The Lawn", "org": "Contemplative Sciences Center" }
+    },
+    {
+      "id": "neg-samewords-01",
+      "duplicate": false,
+      "category": "shared_vocabulary",
+      "a": { "title": "Career Center Open House", "startTime": "2026-09-08T18:00:00Z", "location": "Bryant Hall", "org": "Career Center" },
+      "b": { "title": "Career Center Advisory Board Meeting", "startTime": "2026-09-08T18:00:00Z", "location": "Bryant Hall", "org": "Career Center" }
+    },
+    {
+      "id": "neg-samewords-02",
+      "duplicate": false,
+      "category": "shared_vocabulary",
+      "a": { "title": "Engineering Student Council Meeting", "startTime": "2026-10-01T23:00:00Z", "location": "Thornton Hall", "org": "Engineering Student Council" },
+      "b": { "title": "Engineering Student Career Workshop", "startTime": "2026-10-01T23:00:00Z", "location": "Thornton Hall", "org": "Engineering Career Services" }
+    },
+    {
+      "id": "neg-samewords-03",
+      "duplicate": false,
+      "category": "shared_vocabulary",
+      "a": { "title": "Graduate School Application Workshop", "startTime": "2026-10-16T19:00:00Z", "location": "Clemons Library", "org": "Career Center" },
+      "b": { "title": "Graduate School Fair", "startTime": "2026-10-16T19:00:00Z", "location": "Clemons Library", "org": "Career Center" }
+    },
+    {
+      "id": "neg-samewords-04",
+      "duplicate": false,
+      "category": "shared_vocabulary",
+      "a": { "title": "Alumni Networking Night", "startTime": "2026-10-22T23:00:00Z", "location": "Alumni Hall", "org": "Alumni Association" },
+      "b": { "title": "Alumni Awards Ceremony", "startTime": "2026-10-22T23:00:00Z", "location": "Alumni Hall", "org": "Alumni Association" }
+    },
+    {
+      "id": "neg-samewords-05",
+      "duplicate": false,
+      "category": "shared_vocabulary",
+      "a": { "title": "Data Science Industry Night", "startTime": "2026-10-20T22:00:00Z", "location": "Newcomb Hall Ballroom", "org": "School of Data Science" },
+      "b": { "title": "Data Science Open House", "startTime": "2026-10-20T22:00:00Z", "location": "Newcomb Hall Ballroom", "org": "School of Data Science" }
+    },
+    {
+      "id": "neg-negation-01",
+      "duplicate": false,
+      "category": "shared_vocabulary",
+      "a": { "title": "Interview Skills for Technical Roles", "startTime": "2026-11-04T19:00:00Z", "location": "Rice Hall 130", "org": "Career Center" },
+      "b": { "title": "Interview Skills for Non-Technical Roles", "startTime": "2026-11-04T19:00:00Z", "location": "Rice Hall 130", "org": "Career Center" }
+    },
+    {
+      "id": "neg-lang-01",
+      "duplicate": false,
+      "category": "different_event",
+      "a": { "title": "Spanish Conversation Hour", "startTime": "2026-09-11T21:00:00Z", "location": "New Cabell Hall 236", "org": "Spanish Department" },
+      "b": { "title": "French Conversation Hour", "startTime": "2026-09-11T21:00:00Z", "location": "New Cabell Hall 236", "org": "French Department" }
+    },
+    {
+      "id": "neg-timegap-01",
+      "duplicate": false,
+      "category": "time_gap",
+      "a": { "title": "Career Fair Prep Night", "startTime": "2026-09-22T14:00:00Z", "location": "Newcomb Hall", "org": "Career Center" },
+      "b": { "title": "Career Fair Prep Night", "startTime": "2026-09-22T23:00:00Z", "location": "Newcomb Hall", "org": "Career Center" }
+    },
+    {
+      "id": "neg-timegap-02",
+      "duplicate": false,
+      "category": "time_gap",
+      "a": { "title": "Drop-In Advising", "startTime": "2026-10-05T13:00:00Z", "location": "Bryant Hall", "org": "Career Center" },
+      "b": { "title": "Drop-In Advising", "startTime": "2026-10-05T21:00:00Z", "location": "Bryant Hall", "org": "Career Center" }
+    },
+    {
+      "id": "neg-venue-diff-01",
+      "duplicate": false,
+      "category": "different_event",
+      "a": { "title": "Study Abroad Info Session", "startTime": "2026-09-29T18:00:00Z", "location": "Minor Hall 125", "org": "International Studies Office" },
+      "b": { "title": "Study Abroad Fair", "startTime": "2026-09-29T18:00:00Z", "location": "Newcomb Hall Ballroom", "org": "International Studies Office" }
+    },
+    {
+      "id": "neg-club-01",
+      "duplicate": false,
+      "category": "different_event",
+      "a": { "title": "Chess Club Weekly Meeting", "startTime": "2026-10-08T23:00:00Z", "location": "Newcomb Hall 389", "org": "Chess Club" },
+      "b": { "title": "Debate Club Weekly Meeting", "startTime": "2026-10-08T23:00:00Z", "location": "Newcomb Hall 389", "org": "Debate Club" }
+    },
+    {
+      "id": "neg-club-02",
+      "duplicate": false,
+      "category": "different_event",
+      "a": { "title": "Robotics Club Build Night", "startTime": "2026-09-17T23:00:00Z", "location": "Thornton Hall E316", "org": "Robotics Club" },
+      "b": { "title": "Robotics Club General Body Meeting", "startTime": "2026-09-17T23:00:00Z", "location": "Thornton Hall E316", "org": "Robotics Club" }
+    },
+    {
+      "id": "neg-fairtype-01",
+      "duplicate": false,
+      "category": "different_event",
+      "a": { "title": "Summer Internship Fair", "startTime": "2027-02-11T15:00:00Z", "location": "Newcomb Hall Ballroom", "org": "Career Center" },
+      "b": { "title": "Summer Research Fair", "startTime": "2027-02-11T15:00:00Z", "location": "Newcomb Hall Ballroom", "org": "Office of Undergraduate Research" }
+    },
+    {
+      "id": "neg-workshop-01",
+      "duplicate": false,
+      "category": "different_event",
+      "a": { "title": "LinkedIn Profile Workshop", "startTime": "2026-10-14T19:00:00Z", "location": "Clemons Library 322", "org": "Career Center" },
+      "b": { "title": "Handshake Profile Workshop", "startTime": "2026-10-14T19:00:00Z", "location": "Clemons Library 322", "org": "Career Center" }
+    },
+    {
+      "id": "neg-year-01",
+      "duplicate": false,
+      "category": "recurring_series",
+      "a": { "title": "Annual Diversity in Tech Summit 2026", "startTime": "2026-11-12T14:00:00Z", "location": "Newcomb Hall Ballroom", "org": "NSBE" },
+      "b": { "title": "Annual Diversity in Tech Summit 2027", "startTime": "2027-11-11T14:00:00Z", "location": "Newcomb Hall Ballroom", "org": "NSBE" }
+    },
+    {
+      "id": "neg-tracks-01",
+      "duplicate": false,
+      "category": "sibling_session",
+      "a": { "title": "Hackathon Workshop Track: Frontend", "startTime": "2026-10-24T16:00:00Z", "location": "Rice Hall 130", "org": "HackUVA" },
+      "b": { "title": "Hackathon Workshop Track: Backend", "startTime": "2026-10-24T16:00:00Z", "location": "Rice Hall 340", "org": "HackUVA" }
+    },
+    {
+      "id": "neg-openclose-01",
+      "duplicate": false,
+      "category": "sibling_session",
+      "a": { "title": "Career Week Opening Ceremony", "startTime": "2026-10-19T14:00:00Z", "location": "Old Cabell Hall", "org": "Career Center" },
+      "b": { "title": "Career Week Closing Reception", "startTime": "2026-10-23T22:00:00Z", "location": "Old Cabell Hall", "org": "Career Center" }
+    },
+    {
+      "id": "neg-orgdiff-01",
+      "duplicate": false,
+      "category": "different_event",
+      "a": { "title": "Info Session", "startTime": "2026-09-18T22:00:00Z", "location": "Rice Hall 130", "org": "Capital One" },
+      "b": { "title": "Info Session", "startTime": "2026-09-18T22:00:00Z", "location": "Rice Hall 130", "org": "Deloitte" }
+    },
+    {
+      "id": "neg-generic-01",
+      "duplicate": false,
+      "category": "shared_vocabulary",
+      "a": { "title": "Weekly Meeting", "startTime": "2026-10-08T23:00:00Z", "location": "Newcomb Hall 389", "org": "Chess Club" },
+      "b": { "title": "Weekly Meeting", "startTime": "2026-10-08T23:00:00Z", "location": "Newcomb Hall 481", "org": "Photography Club" }
+    },
+    {
+      "id": "neg-major-01",
+      "duplicate": false,
+      "category": "different_event",
+      "a": { "title": "Nursing Career Fair", "startTime": "2026-10-21T15:00:00Z", "location": "McLeod Hall", "org": "School of Nursing" },
+      "b": { "title": "Nursing Open House", "startTime": "2026-10-21T15:00:00Z", "location": "McLeod Hall", "org": "School of Nursing" }
+    },
+    {
+      "id": "neg-similar-venue-01",
+      "duplicate": false,
+      "category": "different_event",
+      "a": { "title": "Environmental Policy Panel", "startTime": "2026-11-06T20:00:00Z", "location": "Garrett Hall", "org": "Batten School" },
+      "b": { "title": "Health Policy Panel", "startTime": "2026-11-06T20:00:00Z", "location": "Garrett Hall", "org": "Batten School" }
+    },
+    {
+      "id": "neg-orientation-01",
+      "duplicate": false,
+      "category": "different_event",
+      "a": { "title": "New Student Orientation", "startTime": "2026-08-20T14:00:00Z", "location": "Old Cabell Hall", "org": "Dean of Students" },
+      "b": { "title": "Transfer Student Orientation", "startTime": "2026-08-20T14:00:00Z", "location": "Old Cabell Hall", "org": "Dean of Students" }
+    },
+    {
+      "id": "neg-recurring-monthly-01",
+      "duplicate": false,
+      "category": "recurring_series",
+      "a": { "title": "First Friday Alumni Coffee", "startTime": "2026-10-02T13:00:00Z", "location": "Alumni Hall", "org": "Alumni Association" },
+      "b": { "title": "First Friday Alumni Coffee", "startTime": "2026-11-06T13:00:00Z", "location": "Alumni Hall", "org": "Alumni Association" }
+    },
+    {
+      "id": "neg-recurring-nextday-01",
+      "duplicate": false,
+      "category": "recurring_series",
+      "a": { "title": "Career Closet Open Hours", "startTime": "2026-09-15T16:00:00Z", "location": "Bryant Hall", "org": "Career Center" },
+      "b": { "title": "Career Closet Open Hours", "startTime": "2026-09-16T16:00:00Z", "location": "Bryant Hall", "org": "Career Center" }
+    }
+  ]
+}
