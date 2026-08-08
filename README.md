@@ -214,8 +214,8 @@ Raw output: [`perf/results/spike-500vu-console.txt`](perf/results/spike-500vu-co
 
 | Thing | Status | How |
 |---|---|---|
-| 279 automated tests | ✅ **verified** | `npm test` in each of `apps/api`, `apps/scraper`, `apps/web` |
-| Integration tests against a real MongoDB | ✅ **verified** | 70 tests run against a real `mongod` 8.0.4 booted by `mongodb-memory-server` — no mocked driver |
+| 366 automated tests | ✅ **verified** | `npm test` in each of `apps/api`, `apps/scraper`, `apps/web` |
+| Integration tests against a real MongoDB | ✅ **verified** | 80 tests run against a real `mongod` 8.0.4 booted by `mongodb-memory-server` — no mocked driver |
 | 106 source feeds reachable | ✅ **verified** | live HTTP probe of every source, body-shape checked |
 | 20,749 events harvested from real feeds | ✅ **verified** | full scraper run, 106/106 sources |
 | Dedup precision/recall | ✅ **verified** | three independent measurements, all reproducible |
@@ -334,7 +334,7 @@ apps/api/          Express 5 + MongoDB driver v7
   src/services/    ingest (3-stage pipeline), query
   src/db/          client, index definitions
   scripts/         seed, dedupe-report, query-bench, overlap-experiment
-  test/            164 tests (94 unit, 70 integration vs real mongod)
+  test/            251 tests (171 unit, 80 integration vs real mongod)
 apps/scraper/      4 adapters over a 113-source registry
   src/adapters/    localist, tribe, ics, html
   src/             registry, fetcher (retry/backoff/rate-limit), pipeline
@@ -360,7 +360,7 @@ perf/results/      committed raw output + ENVIRONMENT.md
 ```bash
 make test            # all three apps
 # or individually:
-cd apps/api     && npm ci && npm test    # 164 tests
+cd apps/api     && npm ci && npm test    # 251 tests
 cd apps/scraper && npm ci && npm test    #  94 tests
 cd apps/web     && npm ci && npm test    #  21 tests
 ```
