@@ -162,3 +162,32 @@ describe("buildProjection", () => {
     expect(buildSort(plain).score).toBeUndefined();
   });
 });
+
+describe("search-vs-browse default sort", () => {
+  it("defaults to relevance when a query is present", () => {
+    // $text is an OR over terms, so a chronological sort on a search returns
+    // whatever is soonest and matches ANY term. Relevance is the right
+    // default for a search box.
+    expect(parseParams({ q: "career fair" }, NOW).sort).toBe("relevance");
+  });
+
+  it("defaults to chronological when browsing without a query", () => {
+    expect(parseParams({ range: "30" }, NOW).sort).toBe("startTime");
+  });
+
+  it("lets an explicit sort override the search default", () => {
+    expect(parseParams({ q: "career fair", sort: "startTime" }, NOW).sort).toBe("startTime");
+    expect(parseParams({ q: "career fair", sort: "-startTime" }, NOW).sort).toBe("-startTime");
+  });
+
+  it("falls back to the default when the requested sort is unknown", () => {
+    expect(parseParams({ q: "fair", sort: "bogus" }, NOW).sort).toBe("relevance");
+    expect(parseParams({ sort: "bogus" }, NOW).sort).toBe("startTime");
+  });
+
+  it("still projects textScore whenever relevance is in effect", () => {
+    const p = parseParams({ q: "career fair" }, NOW);
+    expect(buildProjection(p).score).toEqual({ $meta: "textScore" });
+    expect(buildSort(p).score).toEqual({ $meta: "textScore" });
+  });
+});

@@ -47,9 +47,21 @@ function parseParams(raw = {}, now = new Date()) {
   const to = raw.to ? parseDate(raw.to, "to") : null;
   if (from && to && to < from) throw new QueryError("`to` must not precede `from`");
 
-  const sort = ["startTime", "-startTime", "relevance"].includes(raw.sort)
-    ? raw.sort
-    : "startTime";
+  const requestedSort = text(raw.sort, 20);
+
+  // Default sort depends on whether this is a SEARCH or a BROWSE.
+  //
+  // `$text: {$search: "career fair"}` is an OR over the terms, so sorting a
+  // search by start time surfaces whatever happens to be soonest and merely
+  // contains "career" -- a user searching "career fair" got "Weekend with
+  // Shakespeare" as the top hit. Ranking by textScore puts documents matching
+  // both terms first, which is what a search box is expected to do. Browsing
+  // with no query still defaults to chronological.
+  const validSort = ["startTime", "-startTime", "relevance"].includes(requestedSort)
+    ? requestedSort
+    : null;
+  const sort = validSort ?? (q ? "relevance" : "startTime");
+
   if (sort === "relevance" && !q) {
     throw new QueryError("sort=relevance requires a `q` parameter");
   }

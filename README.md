@@ -135,21 +135,21 @@ answers "when the same event *is* published twice, is it caught?".
 ### Query latency
 
 Measured against **19,826 real harvested events**, 300 iterations per shape
-after warm-up, with `explain("executionStats")` captured for every shape.
+after warm-up, with `explain("executionStats")` captured for every shape. Numbers move a few tenths of a millisecond between runs; the committed JSON in `perf/results/` is the exact run this table came from.
 
 | Query shape | p50 | p95 | p99 | Plan | Index |
 |---|---|---|---|---|---|
-| upcoming 30 days | 0.50 ms | 0.94 ms | 1.11 ms | IXSCAN | `startTime_1` |
-| upcoming 7 days | 0.47 ms | 0.79 ms | 1.08 ms | IXSCAN | `startTime_1` |
-| all-time, paged | 0.43 ms | 0.68 ms | 0.79 ms | IXSCAN | `startTime_1` |
-| filter by source | 0.23 ms | 0.43 ms | 0.52 ms | IXSCAN | `sourceName_startTime` |
-| filter by tag | 0.40 ms | 0.67 ms | 0.80 ms | IXSCAN | `startTime_1` |
-| full-text search | 1.72 ms | 3.04 ms | 4.01 ms | TEXT_MATCH | `event_text_search` |
-| text search, relevance sort | 2.27 ms | **3.09 ms** | 4.97 ms | TEXT_MATCH | `event_text_search` |
-| text search, windowed | 1.97 ms | 2.38 ms | 2.81 ms | TEXT_MATCH | `event_text_search` |
-| source + date window | 0.21 ms | 0.39 ms | 0.52 ms | IXSCAN | `sourceName_startTime` |
+| upcoming 30 days | 0.47 ms | 0.91 ms | 1.05 ms | IXSCAN | `startTime_1` |
+| upcoming 7 days | 0.43 ms | 0.71 ms | 2.13 ms | IXSCAN | `startTime_1` |
+| all-time, paged | 0.43 ms | 0.75 ms | 0.90 ms | IXSCAN | `startTime_1` |
+| filter by source | 0.22 ms | 0.48 ms | 1.55 ms | IXSCAN | `sourceName_startTime` |
+| filter by tag | 0.44 ms | 0.75 ms | 1.00 ms | IXSCAN | `startTime_1` |
+| full-text search | 2.22 ms | 2.69 ms | 3.36 ms | TEXT_MATCH | `event_text_search` |
+| text search, relevance sort | 2.20 ms | 2.57 ms | 3.25 ms | TEXT_MATCH | `event_text_search` |
+| text search, windowed | 2.81 ms | **3.35 ms** | 3.93 ms | TEXT_MATCH | `event_text_search` |
+| source + date window | 0.14 ms | 0.40 ms | 0.51 ms | IXSCAN | `sourceName_startTime` |
 
-**Worst p95 across all nine shapes: 3.09 ms. Zero collection scans.**
+**Worst p95 across all nine shapes: 3.35 ms. Zero collection scans.**
 
 ```bash
 cd apps/api && npm run bench:query
