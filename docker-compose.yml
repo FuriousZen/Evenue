@@ -9,8 +9,8 @@
 # Specification and current Docker Compose prints a warning when it is present.
 #
 # CREDENTIALS come from a .env file that is NOT committed (see .env.example).
-# The previous version of this file hardcoded admin:password in three places,
-# including inside a connection string.
+# Nothing in this file carries a username or password, and the API receives
+# them as separate variables rather than inside a connection string.
 
 ---
 name: evenue

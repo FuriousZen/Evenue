@@ -15,10 +15,9 @@
  *  2. The Events Calendar's server-rendered list markup
  *  3. Generic article/card heuristics
  *
- * Unlike the previous implementation, an unparseable date is a REJECTED
- * event, not an event silently dated "now + 7 days". Fabricating a start time
- * pollutes the store with events that never happen and makes every downstream
- * metric meaningless.
+ * An unparseable date REJECTS the event. Fabricating a start time (say, "now
+ * + 7 days") pollutes the store with events that never happen and makes every
+ * downstream metric meaningless.
  */
 
 const cheerio = require("cheerio");
@@ -112,7 +111,7 @@ function formatSchemaLocation(location) {
 }
 
 /**
- * Parse a date that we did not author. Returns null rather than guessing --
+ * Parse a date that we did not author. Returns null rather than guessing;
  * a null start time drops the event, which is correct.
  * @param {unknown} value
  * @returns {string|null}

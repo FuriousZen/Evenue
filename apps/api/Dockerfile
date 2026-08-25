@@ -2,7 +2,7 @@
 #
 # Evenue API image.
 #
-# NOT BUILT in the environment this file was authored in -- there is no Docker
+# NOT BUILT in the environment this file was authored in: there is no Docker
 # daemon available there. It has been reviewed against the official Node and
 # Docker documentation and linted with hadolint, but `docker build` has never
 # been run. See README "What is and is not verified".
@@ -49,7 +49,7 @@ COPY --chown=node:node src ./src
 
 # The node image ships an unprivileged `node` user at uid 1000. Written
 # numerically so the value is unambiguous to any runtime that does not resolve
-# names from the image's /etc/passwd -- and so it matches runAsUser in
+# names from the image's /etc/passwd, and so it matches runAsUser in
 # infra/k8s/evenue.yaml exactly. A mismatch there silently leaves the
 # chowned files owned by a uid the container is not running as.
 USER 1000:1000

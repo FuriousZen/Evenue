@@ -6,9 +6,8 @@
  * Three stages, in increasing cost order, so the expensive one runs least:
  *
  *  1. EXACT: a SHA-256 of the canonicalized identity fields. Re-scraping an
- *     unchanged listing hits a unique index and is done. This is what the old
- *     implementation did as its ONLY strategy. It is kept, because it is a
- *     genuinely good fast path, just a hopeless complete solution.
+ *     unchanged listing hits a unique index and is done. On its own it would
+ *     be a hopeless complete solution, but it is a genuinely good fast path.
  *
  *  2. BLOCK: pull candidates that could plausibly be the same event, using a
  *     compound index on (dayBucket, titleTokens). Without blocking, every
@@ -398,7 +397,7 @@ async function ingestOne(collection, input, options = {}) {
  *
  * Processed sequentially and deliberately so: two near-duplicate listings in
  * the same batch must be able to see each other. Running them concurrently
- * would let both miss the other's insert and store two copies -- the exact
+ * would let both miss the other's insert and store two copies, the exact
  * failure the pipeline exists to prevent.
  *
  * @param {import('mongodb').Collection} collection

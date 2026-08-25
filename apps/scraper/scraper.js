@@ -64,7 +64,7 @@ async function main() {
   const args = parseArgs(process.argv.slice(2));
   if (args.help) {
     process.stdout.write(
-      `${fs.readFileSync(__filename, "utf8").split("\n").slice(3, 22).join("\n").replace(/^ \* ?/gm, "")}\n`
+      `${fs.readFileSync(__filename, "utf8").split("\n").slice(4, 22).join("\n").replace(/^ \* ?/gm, "")}\n`
     );
     return;
   }

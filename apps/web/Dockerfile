@@ -2,15 +2,14 @@
 #
 # Evenue dashboard image.
 #
-# NOT BUILT in the environment this file was authored in -- no Docker daemon.
+# NOT BUILT in the environment this file was authored in: no Docker daemon.
 # `npm run build` WAS run there and succeeds; the containerisation around it is
 # reviewed and hadolint-clean but unbuilt. See README "What is and is not
 # verified".
 #
-# The previous version of this file ran `npm run dev` -- a Vite dev server,
-# with HMR, no minification and a bundler in the request path -- and shipped it
-# as the production frontend. This builds real static assets and serves them
-# with nginx.
+# This builds real static assets and serves them with nginx. A Vite dev server
+# (`npm run dev`: HMR, no minification, a bundler in the request path) is not
+# a production frontend.
 
 # ---- build ------------------------------------------------------------------
 FROM node:22-alpine AS build
@@ -26,7 +25,7 @@ COPY public ./public
 COPY src ./src
 
 # No VITE_API_BASE is passed. The app defaults to the same-origin `/api` path,
-# which nginx proxies -- so the image is portable across environments instead
+# which nginx proxies, so the image is portable across environments instead
 # of having one deployment's API hostname compiled into the bundle.
 RUN npm run build
 

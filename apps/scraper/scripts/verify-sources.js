@@ -25,7 +25,7 @@ const OUTPUT = path.join(__dirname, "..", "src", "registry-status.json");
 
 /**
  * Decide whether a probe response actually looks like the feed we expect.
- * A 200 that returns the site's HTML 404 page is a failure, not a success --
+ * A 200 that returns the site's HTML 404 page is a failure, not a success;
  * several universities do exactly this.
  *
  * @param {object} source

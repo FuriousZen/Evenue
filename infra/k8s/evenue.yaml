@@ -465,9 +465,9 @@ spec:
         runAsGroup: 101
       containers:
         - name: web
-          # Serves a real `vite build` output through nginx. The previous
-          # manifest ran `npm run dev`, a Vite dev server with HMR and no
-          # minification, and called it production.
+          # Serves a real `vite build` output through nginx. A Vite dev
+          # server (`npm run dev`: HMR, no minification) is not a production
+          # frontend.
           image: evenue-web:dev
           imagePullPolicy: IfNotPresent
           ports:

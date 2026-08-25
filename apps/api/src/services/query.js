@@ -53,10 +53,10 @@ function parseParams(raw = {}, now = new Date()) {
   //
   // `$text: {$search: "career fair"}` is an OR over the terms, so sorting a
   // search by start time surfaces whatever happens to be soonest and merely
-  // contains "career". A user searching "career fair" got "Weekend with
-  // Shakespeare" as the top hit. Ranking by textScore puts documents matching
-  // both terms first, which is what a search box is expected to do. Browsing
-  // with no query still defaults to chronological.
+  // contains "career" ("Weekend with Shakespeare" as the top hit for "career
+  // fair"). Ranking by textScore puts documents matching both terms first,
+  // which is what a search box is expected to do. Browsing with no query
+  // still defaults to chronological.
   const validSort = ["startTime", "-startTime", "relevance"].includes(requestedSort)
     ? requestedSort
     : null;

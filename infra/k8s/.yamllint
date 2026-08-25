@@ -3,7 +3,7 @@
 # Kubernetes manifests legitimately break a few of yamllint's defaults:
 # line-length (long image refs and annotation values) and truthy (`on:` is not
 # used here, but `yes/no` style keys appear in some charts). Rules that catch
-# REAL bugs -- duplicate keys, bad indentation, tabs, trailing spaces -- stay on.
+# REAL bugs (duplicate keys, bad indentation, tabs, trailing spaces) stay on.
 extends: default
 
 rules:

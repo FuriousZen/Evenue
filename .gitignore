@@ -18,7 +18,7 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
-# Environment / secrets — never commit real credentials
+# Environment and secrets. Never commit real credentials.
 .env
 .env.*
 !.env.example

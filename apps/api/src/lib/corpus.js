@@ -9,7 +9,7 @@
  *
  * That is what makes an end-to-end dedup measurement possible. The pairwise
  * fixture set in test/fixtures/duplicate-pairs.json measures the SCORER; this
- * measures the whole pipeline -- blocking included -- because a duplicate the
+ * measures the whole pipeline, blocking included, because a duplicate the
  * blocking stage never surfaces as a candidate is just as lost as one the
  * scorer rejects.
  *
@@ -266,7 +266,7 @@ function generateCorpus(options = {}) {
     }
   }
 
-  // Shuffle so that duplicates do not arrive back to back -- arrival order
+  // Shuffle so that duplicates do not arrive back to back; arrival order
   // must not be what makes the pipeline work.
   for (let i = listings.length - 1; i > 0; i--) {
     const j = Math.floor(rng() * (i + 1));

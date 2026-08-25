@@ -245,14 +245,13 @@ Raw output: [`perf/results/spike-500vu-console.txt`](perf/results/spike-500vu-co
 
 ### Fuzzy deduplication
 
-The previous implementation hashed `title|startTime|location|org` with SHA-256
-and treated a hash collision as a duplicate. Across heterogeneous campus feeds
-that catches almost nothing: an ICS feed says `CS Career Fair`, a WordPress page
-says `Computer Science Career Fair`, and the Localist JSON says
+A plain SHA-256 over `title|startTime|location|org` catches almost nothing
+across heterogeneous campus feeds: an ICS feed says `CS Career Fair`, a
+WordPress page says `Computer Science Career Fair`, and the Localist JSON says
 `Computer Science Career Fair 2026` with the time rounded to five minutes.
 Three hashes, three rows, one event.
 
-Ingestion is now three stages, cheapest first
+Ingestion is therefore three stages, cheapest first
 ([`apps/api/src/services/ingest.js`](apps/api/src/services/ingest.js)):
 
 1. Exact: SHA-256 over *canonicalized* fields, hitting a unique index.
@@ -327,8 +326,8 @@ Four adapters, each written against the upstream's real behaviour:
   `DTSTART;VALUE=DATE` at *local* midnight, so the same feed yields different
   instants on a UTC container and a laptop in `America/New_York`.
 - HTML tries JSON-LD first, then Events Calendar markup. Events with no
-  parseable date are dropped; the previous parser defaulted them to
-  `now + 7 days`, fabricating events that never happen.
+  parseable date are dropped rather than defaulted to a guessed date, which
+  would fabricate events that never happen.
 
 Reliability: bounded retries with full-jitter exponential backoff, `Retry-After`
 support, a retryable/non-retryable status classification (503 yes, 404 no), a

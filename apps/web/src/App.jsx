@@ -9,11 +9,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
  *  1. There is no CORS request, so no preflight and no origin allowlist to
  *     maintain.
  *  2. A static production build has its environment baked in at BUILD time.
- *     The previous setup shipped `VITE_API_BASE=http://localhost:3000` into
- *     the bundle, which works only on the machine that built it. Every
- *     other user's browser would try to call their own localhost.
+ *     Compiling `VITE_API_BASE=http://localhost:3000` into the bundle would
+ *     work only on the machine that built it; every other user's browser
+ *     would try to call their own localhost.
  *
- * VITE_API_BASE remains available as an override for local `vite dev`.
+ * VITE_API_BASE is available as an override for local `vite dev`.
  */
 const API_BASE = import.meta.env.VITE_API_BASE || "/api";
 

@@ -5,10 +5,10 @@ import App from "../src/App.jsx";
 
 /**
  * The dashboard's contract with the API is the thing worth testing here: the
- * API returns an ENVELOPE `{events, count, limit, skip, tookMs}`, and an
- * earlier version of this component did `setEvents(await res.json())`, which
- * silently rendered nothing once the API grew that envelope. Several of these
- * tests exist specifically to keep that class of bug from returning.
+ * API returns an ENVELOPE `{events, count, limit, skip, tookMs}`, and reading
+ * that body as a bare array (`setEvents(await res.json())`) silently renders
+ * nothing. Several of these tests exist specifically to catch that class of
+ * bug.
  */
 
 const EVENTS = [

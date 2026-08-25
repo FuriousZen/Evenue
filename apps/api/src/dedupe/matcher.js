@@ -6,13 +6,14 @@
  * ---------------------------------------------------------------------------
  * Why this design (and why not the alternatives)
  * ---------------------------------------------------------------------------
- * The previous implementation hashed `title|startTime|location|org` with
- * SHA-256 and treated a hash collision as "duplicate". That catches only
- * byte-identical listings, which is close to useless across heterogeneous
- * sources: an ICS feed says "CS Career Fair", a WordPress page says "Computer
- * Science Career Fair", and the Localist JSON says "Computer Science Career
- * Fair 2026" with the start time rounded to the nearest five minutes. Three
- * different hashes, three stored documents, one real event.
+ * Hashing `title|startTime|location|org` and treating a collision as
+ * "duplicate" catches only byte-identical listings, which is close to useless
+ * across heterogeneous sources: an ICS feed says "CS Career Fair", a WordPress
+ * page says "Computer Science Career Fair", and the Localist JSON says
+ * "Computer Science Career Fair 2026" with the start time rounded to the
+ * nearest five minutes. Three different hashes, three stored documents, one
+ * real event. That exact-hash lookup is kept as the cheap first stage in
+ * `services/ingest.js`; the scorer below handles everything it misses.
  *
  * Candidate approaches considered:
  *
@@ -25,8 +26,8 @@
  *     an excellent natural blocking key (the start date), so LSH would add a
  *     probabilistic, seed-dependent stage for no asymptotic win at this
  *     corpus size. Rejected on determinism and complexity grounds; the
- *     blocking strategy in `blocking.js` achieves the same candidate
- *     reduction exactly rather than approximately.
+ *     day-bucket blocking in `services/ingest.js` (`findCandidates`) achieves
+ *     the same candidate reduction exactly rather than approximately.
  *
  *   * Trigram Jaccard alone. Good typo tolerance, but it collapses when one
  *     source appends a subtitle ("... - Day 2: Engineering and Technology"):

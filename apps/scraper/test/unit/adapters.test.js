@@ -396,8 +396,8 @@ describe("html adapter", () => {
   });
 
   it("DROPS an event with no parseable date rather than inventing one", () => {
-    // The old scraper defaulted unparseable dates to now+7d, which fabricates
-    // events that never happen. This asserts that regression cannot return.
+    // Defaulting an unparseable date to something like now+7d fabricates
+    // events that never happen, so the event must be dropped instead.
     const page = `<html><body>
       <div class="tribe-events-calendar-list__event">
         <h3><a href="/e/1">No Date Here</a></h3>

@@ -2,7 +2,7 @@
 #
 # Evenue scraper image (runs as a Kubernetes CronJob).
 #
-# NOT BUILT in the environment this file was authored in -- no Docker daemon.
+# NOT BUILT in the environment this file was authored in: no Docker daemon.
 # Reviewed against the official documentation and linted with hadolint only.
 
 FROM node:22-alpine AS deps

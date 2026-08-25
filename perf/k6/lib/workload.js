@@ -59,7 +59,7 @@ function record(res, trend, name) {
 /**
  * One virtual-user iteration: a realistic mix weighted toward browsing.
  *
- * 55% plain listing, 25% search, 15% filtered listing, 5% metadata --
+ * 55% plain listing, 25% search, 15% filtered listing, 5% metadata:
  * roughly what a dashboard produces, where most interactions are paging
  * through upcoming events rather than typing queries.
  */

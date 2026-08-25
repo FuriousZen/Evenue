@@ -4,8 +4,7 @@
  * Text normalization for fuzzy event deduplication.
  *
  * Everything here is pure and deterministic: same input -> same output, no
- * clocks, no randomness, no locale-dependent behaviour. Unicode escapes are
- * written explicitly (\uXXXX) so the source file stays ASCII-safe.
+ * clocks, no randomness, no locale-dependent behaviour.
  */
 
 /**

@@ -23,10 +23,10 @@ const EVENTS_COLLECTION = "events";
 /**
  * Resolve the connection URI.
  *
- * There is deliberately NO credential default. The previous implementation
- * fell back to `mongodb://admin:password@localhost:27017`, which meant a
- * misconfigured deployment silently attempted a well-known credential pair.
- * An unauthenticated localhost default is honest about being a dev default.
+ * There is deliberately NO credential default. A fallback such as
+ * `mongodb://admin:password@localhost:27017` would let a misconfigured
+ * deployment silently attempt a well-known credential pair. An
+ * unauthenticated localhost default is honest about being a dev default.
  *
  * @param {NodeJS.ProcessEnv} [env]
  * @returns {string}
