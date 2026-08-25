@@ -10,7 +10,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
  *     maintain.
  *  2. A static production build has its environment baked in at BUILD time.
  *     The previous setup shipped `VITE_API_BASE=http://localhost:3000` into
- *     the bundle, which works only on the machine that built it -- every
+ *     the bundle, which works only on the machine that built it. Every
  *     other user's browser would try to call their own localhost.
  *
  * VITE_API_BASE remains available as an override for local `vite dev`.
@@ -236,7 +236,7 @@ export default function App() {
 
             <div className="event__footer">
               {/* Provenance: which feeds contributed to this canonical event.
-                  This is the visible payoff of deduplication -- one row
+                  This is the visible payoff of deduplication: one row
                   instead of three, with all three sources still credited. */}
               {Array.isArray(event.sources) && event.sources.length > 0 ? (
                 <span className="badges">

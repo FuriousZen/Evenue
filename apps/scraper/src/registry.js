@@ -4,7 +4,7 @@
  * Source registry: loads and validates `sources.json`.
  *
  * The registry is data, not code, so that adding a campus is a one-line JSON
- * change rather than a code change -- but it is validated on load, because a
+ * change rather than a code change, but it is validated on load, because a
  * typo in a source id or an unknown adapter should fail loudly at startup
  * rather than silently drop a feed at 3am.
  */

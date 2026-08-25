@@ -6,7 +6,7 @@ import { Trend, Rate, Counter } from "k6/metrics";
  * Shared workload definition for the Evenue k6 scenarios.
  *
  * Both the spike and soak scripts drive the SAME request mix, so their p95
- * numbers are directly comparable -- if one scenario used a cheaper mix than
+ * numbers are directly comparable. If one scenario used a cheaper mix than
  * the other, comparing them would be meaningless.
  */
 

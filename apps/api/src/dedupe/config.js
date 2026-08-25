@@ -2,7 +2,7 @@
 
 /**
  * Tunable constants for the fuzzy deduplicator, in one place so that the
- * threshold sweep in `scripts/tune-dedupe.js` and the runtime path can never
+ * threshold sweep in `scripts/dedupe-report.js` and the runtime path can never
  * drift apart.
  *
  * Values here were chosen by sweeping against the labelled fixture set in
@@ -50,7 +50,7 @@ const DEDUPE_CONFIG = Object.freeze({
    *
    * When both sides of a pair carry a content token the other lacks (and the
    * two are not word-form variants of each other), that is evidence AGAINST a
-   * merge -- see `residualAnalysis` in similarity.js. The affected field's
+   * merge; see `residualAnalysis` in similarity.js. The affected field's
    * similarity is multiplied by `1 - scale * ratio`, clamped at `minFactor`.
    *
    * `scale` of 1.5 was chosen by sweep: it is high enough to push the
@@ -70,7 +70,7 @@ const DEDUPE_CONFIG = Object.freeze({
    * Acronym confidence at/above which the contradiction penalty is suppressed.
    *
    * "SWE" vs "Society of Women Engineers" has a total residual contradiction
-   * by construction -- no token is shared -- yet it is the same organizer. When
+   * by construction (no token is shared), yet it is the same organizer. When
    * the acronym detector fires confidently it has already explained the
    * residual, so penalising it again would be double counting.
    */

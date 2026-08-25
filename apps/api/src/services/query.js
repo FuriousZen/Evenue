@@ -53,7 +53,7 @@ function parseParams(raw = {}, now = new Date()) {
   //
   // `$text: {$search: "career fair"}` is an OR over the terms, so sorting a
   // search by start time surfaces whatever happens to be soonest and merely
-  // contains "career" -- a user searching "career fair" got "Weekend with
+  // contains "career". A user searching "career fair" got "Weekend with
   // Shakespeare" as the top hit. Ranking by textScore puts documents matching
   // both terms first, which is what a search box is expected to do. Browsing
   // with no query still defaults to chronological.
@@ -125,7 +125,7 @@ function buildFilter(params) {
  * Build the sort specification.
  *
  * `relevance` uses `$meta: "textScore"`, which requires the matching
- * projection -- see `buildProjection`. Mongo rejects a textScore sort without
+ * projection; see `buildProjection`. Mongo rejects a textScore sort without
  * it, so the two must stay in step.
  *
  * @param {ReturnType<typeof parseParams>} params

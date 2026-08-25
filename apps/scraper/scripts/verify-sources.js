@@ -10,7 +10,7 @@
  *
  * This exists so the claim "N campus sources" can never be a guess. The
  * generated `registry-status.json` is committed, timestamped, and lists every
- * source that FAILED alongside every source that worked -- a dead feed is
+ * source that FAILED alongside every source that worked: a dead feed is
  * reported as dead, not quietly dropped from the denominator.
  */
 

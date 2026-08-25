@@ -99,7 +99,7 @@ function sleep(ms) {
 
 /**
  * Full-jitter exponential backoff (AWS "Exponential Backoff and Jitter").
- * Randomness here is a feature -- synchronized retries across many sources
+ * Randomness here is a feature: synchronized retries across many sources
  * would recreate the thundering herd we are trying to avoid.
  *
  * @param {number} attempt zero-based

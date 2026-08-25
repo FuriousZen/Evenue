@@ -11,7 +11,7 @@ const { ingestOne } = require("../../src/services/ingest.js");
  *
  * This is the guard on the headline numbers in the README. It runs a
  * deterministic corpus with KNOWN ground truth through the real ingestion
- * pipeline against a real mongod -- blocking included -- and asserts that
+ * pipeline against a real mongod, blocking included, and asserts that
  * quality has not regressed.
  *
  * It matters that this measures the whole pipeline rather than just the

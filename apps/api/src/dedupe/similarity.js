@@ -169,7 +169,7 @@ function containment(a, b) {
 /**
  * Character-trigram Jaccard over canonicalized text.
  *
- * Robust to typos, punctuation drift and small word-form differences
+ * Tolerant of typos, punctuation drift and small word-form differences
  * ("Workshop" vs "Workshops") that token-level measures treat as total
  * mismatches.
  *
@@ -268,7 +268,7 @@ function tokenContainment(a, b) {
 /**
  * Acronym similarity: does one side look like the initialism of the other?
  *
- * Campus organizers are named inconsistently across sources -- one feed says
+ * Campus organizers are named inconsistently across sources: one feed says
  * "ISO", another says "International Studies Office"; one says "SWE", another
  * "Society of Women Engineers". No abbreviation dictionary can cover the long
  * tail of student-org acronyms, but the *structure* is completely regular, so
@@ -326,7 +326,7 @@ function tokenVariantScore(a, b, threshold = 0.78) {
  * plain similarity score conflates:
  *
  *   - ONE-SIDED residual ("Fall Career Fair" vs "Fall Career Fair | UVA
- *     Career Center"): one source simply says more. Benign -- almost always
+ *     Career Center"): one source simply says more. Benign, almost always
  *     the same event.
  *
  *   - MUTUAL residual ("Fall Involvement Fair" vs "Spring Involvement Fair",

@@ -10,13 +10,13 @@
  * ----------------------
  * Running the full 106-source registry through the pipeline gives a duplicate
  * collapse rate of about 4%, which sounds terrible but is not a statement
- * about the deduplicator at all -- it is a statement about the corpus. Those
+ * about the deduplicator at all; it is a statement about the corpus. Those
  * 106 sources are mostly 82 DIFFERENT universities, and Cornell does not list
  * Purdue's events. There is almost nothing to deduplicate.
  *
  * The interesting question is the conditional one: WHEN the same event is
  * published by two sources, how often is it caught? Campus master calendars
- * and their own career-office sub-feeds are exactly that situation -- the
+ * and their own career-office sub-feeds are exactly that situation: the
  * career feed is a strict subset of the campus feed, re-rendered by a
  * different code path with different venue and organizer conventions.
  *

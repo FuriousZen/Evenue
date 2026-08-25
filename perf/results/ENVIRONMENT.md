@@ -19,26 +19,26 @@ taken as absolutes.
 | hadolint | `2.15.1` |
 | yamllint | `yamllint 1.38.0` |
 
-## Topology used for the load tests — READ THIS
+## Topology used for the load tests, READ THIS
 
-The k6 spike and soak runs targeted **one Node.js process on 127.0.0.1
-talking to one local mongod on the same host**.
+The k6 spike and soak runs targeted one Node.js process on 127.0.0.1 talking
+to one local mongod on the same host.
 
-That is **NOT** the topology the resume describes. Specifically it has:
+That is NOT the topology the resume describes. Specifically it has:
 
-* **no Kubernetes** — no kubelet, no Service, no kube-proxy
-* **no load balancer** — one process, not N replicas behind a ClusterIP
-* **no horizontal pod autoscaling** — nothing scaled during the run
-* **no network** between client and server — loopback only, so real network
+* no Kubernetes: no kubelet, no Service, no kube-proxy
+* no load balancer: one process, not N replicas behind a ClusterIP
+* no horizontal pod autoscaling, since nothing scaled during the run
+* no network between client and server, loopback only, so real network
   latency, TLS termination and ingress overhead are all absent
-* **no resource limits** — the process could use all 15 cores, whereas
+* no resource limits, so the process could use all 15 cores, whereas
   the Kubernetes manifest caps a replica at 1000m CPU
 
-The measured latencies are therefore a **lower bound** on what a real
-deployment would produce. They demonstrate that the application and its
-indexes are not the bottleneck at 500 concurrent users; they do NOT
-demonstrate that a Kubernetes deployment sustains 500 concurrent users, and
-this repository contains no evidence for that claim.
+The measured latencies are therefore a lower bound on what a real deployment
+would produce. They demonstrate that the application and its indexes are not
+the bottleneck at 500 concurrent users; they do NOT demonstrate that a
+Kubernetes deployment sustains 500 concurrent users, and this repository
+contains no evidence for that claim.
 
 ## Docker and Kubernetes
 
@@ -48,5 +48,5 @@ No Docker daemon and no Kubernetes cluster were available. Consequently:
   reviewed against the official documentation, and nothing more.
 * No manifest was ever applied. `infra/k8s/evenue.yaml` passes
   `kubeconform -strict` against the real Kubernetes JSON schemas for 1.34,
-  1.35 and 1.36, which validates structure and field names — not scheduling,
+  1.35 and 1.36, which validates structure and field names, not scheduling,
   not probe behaviour, not autoscaling.

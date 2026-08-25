@@ -15,7 +15,7 @@
  *
  * The latency here is DATABASE latency, not end-to-end HTTP latency. It is
  * the right number for answering "is this query indexed and fast", and the
- * wrong number for answering "what does a user experience" -- for that, see
+ * wrong number for answering "what does a user experience"; for that, see
  * the k6 results, which go over HTTP through the real Express stack.
  */
 
@@ -61,7 +61,7 @@ function percentile(values, q) {
  * MongoDB 5.1+ may execute a query with the slot-based engine, which nests
  * the real plan under `winningPlan.queryPlan` instead of putting `stage` at
  * the top. Code that reads `winningPlan.stage` gets `undefined` on those
- * plans -- so both shapes are handled.
+ * plans, so both shapes are handled.
  *
  * @param {object} explain
  * @returns {{stage: string|null, indexName: string|null, engine: string}}

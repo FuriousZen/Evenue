@@ -15,7 +15,7 @@
 #                                               single CPU target)
 #   CronJob                 -> batch/v1        (batch/v1beta1 removed in 1.25)
 #   PodDisruptionBudget     -> policy/v1       (policy/v1beta1 removed in 1.25)
-#   Ingress/NetworkPolicy   -> networking.k8s.io/v1
+#   NetworkPolicy           -> networking.k8s.io/v1
 ---
 apiVersion: v1
 kind: Namespace
@@ -51,7 +51,7 @@ data:
 # This Secret is a PLACEHOLDER and is intentionally not a usable credential.
 # Kubernetes Secrets are stored unencrypted in etcd by default and the docs are
 # explicit that committing a Secret manifest "means the secret is available to
-# everyone who can read the manifest" -- base64 is encoding, not encryption, so
+# everyone who can read the manifest". Base64 is encoding, not encryption, so
 # `data:` would be no better than `stringData:` here.
 #
 # Create the real Secret out of band before applying this file:
@@ -299,7 +299,7 @@ spec:
           # Resource REQUESTS are mandatory for the HPA below: utilization is
           # defined as a percentage of the request, so without a cpu request
           # "CPU utilization for the Pod will not be defined and the autoscaler
-          # will not take any action for that metric" -- the HPA would sit at
+          # will not take any action for that metric". The HPA would sit at
           # minReplicas reporting <unknown>/70%.
           resources:
             requests:
@@ -382,7 +382,7 @@ spec:
           type: Utilization
           averageUtilization: 80
   # With multiple metrics the HPA computes a desired replica count for each
-  # and takes the LARGEST -- this is an OR, not an AND.
+  # and takes the LARGEST: this is an OR, not an AND.
   behavior:
     scaleUp:
       # React immediately to a spike; the spike test ramps to peak in 30s.
@@ -466,8 +466,8 @@ spec:
       containers:
         - name: web
           # Serves a real `vite build` output through nginx. The previous
-          # manifest ran `npm run dev` -- a Vite dev server with HMR and no
-          # minification -- and called it production.
+          # manifest ran `npm run dev`, a Vite dev server with HMR and no
+          # minification, and called it production.
           image: evenue-web:dev
           imagePullPolicy: IfNotPresent
           ports:

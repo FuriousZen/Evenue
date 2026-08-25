@@ -5,7 +5,7 @@ import { browseIteration, assertSeeded, BASE_URL } from "./lib/workload.js";
  * SOAK test: does the API hold steady under sustained load?
  *
  * The spike test answers "does it survive a surge". This answers a different
- * question: does throughput or latency DRIFT over time -- a leak, an
+ * question: does throughput or latency DRIFT over time: a leak, an
  * unbounded cache, connection-pool exhaustion, a growing GC pause. Those
  * never show up in a 60-second run.
  *

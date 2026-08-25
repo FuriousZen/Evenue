@@ -6,7 +6,7 @@
  *
  * The central invariant is that ONE BAD SOURCE CANNOT BREAK THE RUN. A
  * university that returns a Cloudflare challenge, a feed that starts serving
- * HTML where ICS used to be, a site that hangs -- each of those is recorded
+ * HTML where ICS used to be, a site that hangs: each of those is recorded
  * as a per-source failure and the other 80 sources still ingest.
  */
 
@@ -126,7 +126,7 @@ async function harvestSource(source, fetcher, opts = {}) {
       rawCount: result.rawCount,
       validCount: valid.length,
       // Surfaced explicitly: a silently truncated feed makes every
-      // downstream count -- including the duplicate rate -- quietly wrong,
+      // downstream count (including the duplicate rate) quietly wrong,
       // because the events that were cut can never be matched against.
       truncated: valid.length > maxEventsPerSource,
       pagesFetched: result.pagesFetched,
@@ -191,7 +191,6 @@ async function harvestAll(sources, fetcher, opts = {}) {
  * POST harvested events to the API in batches.
  *
  * @param {object[]} events
- * @param {{get: Function}} _fetcher unused; kept for symmetry
  * @param {{apiBase: string, batchSize?: number, post: Function}} opts
  * @returns {Promise<{sent: number, inserted: number, merged: number, failed: number,
  *                    batches: number, errors: object[]}>}

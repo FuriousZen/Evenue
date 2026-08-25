@@ -86,7 +86,7 @@ describe("notFound", () => {
 describe("errorHandler", () => {
   const silent = { error: () => {} };
 
-  it("has an arity of 4 — Express identifies error handlers by arity alone", () => {
+  it("has an arity of 4: Express identifies error handlers by arity alone", () => {
     expect(errorHandler().length).toBe(4);
   });
 

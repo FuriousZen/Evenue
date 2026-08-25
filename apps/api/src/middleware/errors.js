@@ -56,7 +56,7 @@ function notFound() {
 }
 
 /**
- * Centralized error handler. MUST take four arguments -- Express identifies
+ * Centralized error handler. MUST take four arguments: Express identifies
  * error handlers purely by arity, so `next` cannot be dropped even though it
  * is only used for the headers-sent case.
  *
@@ -97,7 +97,7 @@ function errorHandler(options = {}) {
  * Coerce whatever was thrown into a valid HTTP status.
  *
  * Express 5 validates `res.status()` and only accepts an integer in [100,
- * 999], throwing otherwise -- so an error carrying `status: "500"` or
+ * 999], throwing otherwise, so an error carrying `status: "500"` or
  * `status: undefined` would itself crash the error handler.
  *
  * @param {unknown} err

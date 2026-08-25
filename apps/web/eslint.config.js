@@ -26,4 +26,9 @@ export default defineConfig([
       'no-unused-vars': ['error', { varsIgnorePattern: '^[A-Z_]' }],
     },
   },
+  {
+    // vite.config.js runs in Node, not the browser, and reads process.env.
+    files: ['vite.config.js'],
+    languageOptions: { globals: globals.node },
+  },
 ])

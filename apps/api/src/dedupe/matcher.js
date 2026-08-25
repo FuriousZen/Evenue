@@ -21,7 +21,7 @@
  *     (usually description), and punishes word reordering severely.
  *
  *   * MinHash + LSH. This is the right tool when candidate generation is the
- *     bottleneck -- millions of records, no natural blocking key. Events have
+ *     bottleneck: millions of records, no natural blocking key. Events have
  *     an excellent natural blocking key (the start date), so LSH would add a
  *     probabilistic, seed-dependent stage for no asymptotic win at this
  *     corpus size. Rejected on determinism and complexity grounds; the

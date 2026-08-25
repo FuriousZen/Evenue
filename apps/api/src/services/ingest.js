@@ -7,7 +7,7 @@
  *
  *  1. EXACT: a SHA-256 of the canonicalized identity fields. Re-scraping an
  *     unchanged listing hits a unique index and is done. This is what the old
- *     implementation did as its ONLY strategy -- it is kept, because it is a
+ *     implementation did as its ONLY strategy. It is kept, because it is a
  *     genuinely good fast path, just a hopeless complete solution.
  *
  *  2. BLOCK: pull candidates that could plausibly be the same event, using a

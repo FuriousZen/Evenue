@@ -9,7 +9,7 @@
  *     objects, which silently shifts all-day events by the host's UTC offset.
  *     Running the scraper in a container set to UTC and a laptop set to
  *     America/New_York then produces different `startTime` values for the
- *     same feed -- which is exactly the kind of drift the deduplicator then
+ *     same feed, which is exactly the kind of drift the deduplicator then
  *     has to clean up.
  *  2. We only need VEVENT, and RFC 5545 line unfolding plus property parsing
  *     is small, testable and dependency-free.

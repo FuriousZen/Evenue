@@ -1,6 +1,6 @@
 # Evenue local stack.
 #
-# NOT RUN in the environment this file was authored in -- there is no Docker
+# NOT RUN in the environment this file was authored in: there is no Docker
 # daemon available there. It is reviewed against the Compose specification but
 # `docker compose up` has never been executed. See README "What is and is not
 # verified".

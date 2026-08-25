@@ -124,7 +124,7 @@ function evaluate(pairs, config = DEDUPE_CONFIG) {
  *
  * Note the gates still apply: a pair rejected by a hard gate is never
  * predicted duplicate no matter how low the threshold goes. That is
- * intentional -- the sweep measures the system as built, not an idealized
+ * intentional: the sweep measures the system as built, not an idealized
  * score-only classifier.
  *
  * @param {LabelledPair[]} pairs

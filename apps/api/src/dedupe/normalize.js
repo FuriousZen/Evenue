@@ -177,7 +177,7 @@ function normalizeText(input) {
   // Re-join bound prefixes that hyphen-stripping just split off.
   //
   // "Non-Technical Roles" and "Non Technical Roles" and "NonTechnical Roles"
-  // must all converge, and -- more importantly -- "non" must stay attached to
+  // must all converge, and, more importantly, "non" must stay attached to
   // the word it negates. Left as a free-floating token it looks like a benign
   // one-sided extra word, so "Interview Skills for Technical Roles" and
   // "... for Non-Technical Roles" score as near-identical. Bound to its stem
@@ -189,7 +189,7 @@ function normalizeText(input) {
 
 /**
  * Prefixes that bind to the following word. Restricted to forms that are
- * unambiguous as standalone tokens in campus listings -- notably NOT "un"
+ * unambiguous as standalone tokens in campus listings, notably NOT "un"
  * (which collides with "UN Model Conference") or "no".
  */
 const BOUND_PREFIXES = ["non", "anti", "pre", "post", "co", "semi", "multi"];
