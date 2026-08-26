@@ -117,8 +117,8 @@ function enabledSources() {
 }
 
 /**
- * Sources explicitly marked dead. Kept in the registry so that "40+ sources"
- * can never be inflated by feeds that stopped resolving.
+ * Sources explicitly marked dead. Kept in the registry so the working-source
+ * count can never be inflated by feeds that stopped resolving.
  * @returns {readonly object[]}
  */
 function deadSources() {

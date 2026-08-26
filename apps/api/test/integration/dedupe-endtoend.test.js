@@ -9,19 +9,18 @@ const { ingestOne } = require("../../src/services/ingest.js");
 /**
  * End-to-end deduplication regression test.
  *
- * This is the guard on the headline numbers in the README. It runs a
- * deterministic corpus with KNOWN ground truth through the real ingestion
- * pipeline against a real mongod, blocking included, and asserts that
- * quality has not regressed.
+ * Runs a deterministic synthetic corpus with KNOWN ground truth through the
+ * real ingestion pipeline against a real mongod, blocking included, and
+ * asserts that quality has not regressed.
  *
- * It matters that this measures the whole pipeline rather than just the
+ * It matters that this exercises the whole pipeline rather than just the
  * scorer: a duplicate the blocking stage never offers as a candidate is lost
  * just as surely as one the scorer rejects, and a scorer-only test would
  * never notice a broken blocking key.
  *
- * The corpus here is smaller than the 12,212-listing one used for the README
- * figures, so the numbers differ slightly; the assertions are floors, not
- * equalities.
+ * The corpus is kept small enough to run in CI. The assertions are floors,
+ * not equalities, so the exact figures can move without failing the build
+ * as long as they do not fall.
  */
 
 let ctx;
@@ -76,8 +75,8 @@ describe("end-to-end deduplication against known ground truth", () => {
   });
 
   it("eliminates at least 90% of redundant listings", () => {
-    // README quotes 95.86% on the larger corpus. Floor set below that so a
-    // genuine improvement never fails the build, but a regression does.
+    // A floor, not the expected value, so an improvement never fails the
+    // build but a regression does.
     expect(outcome.eliminationRate).toBeGreaterThanOrEqual(0.9);
   });
 

@@ -5,6 +5,7 @@ const require = createRequire(import.meta.url);
 const {
   mapConcurrent,
   validateEvent,
+  withSourceTags,
   harvestSource,
   harvestAll,
   publishEvents,
@@ -136,6 +137,57 @@ describe("harvestSource failure isolation", () => {
     expect(result.ok).toBe(true);
     expect(result.validCount).toBe(1);
     expect(result.rejected["title-too-short"]).toBe(1);
+  });
+});
+
+describe("registry tags on harvested events", () => {
+  it("withSourceTags puts registry tags first, keeps feed tags, drops repeats", () => {
+    const source = { id: "s", tags: ["career", "job-fair"] };
+    const event = withSourceTags(source, { title: "x", tags: ["Career Fair", "job-fair", " ", 7] });
+    expect(event.tags).toEqual(["career", "job-fair", "Career Fair"]);
+  });
+
+  it("withSourceTags tolerates a source or event with no tags at all", () => {
+    expect(withSourceTags({ id: "s" }, { title: "x" }).tags).toEqual([]);
+    expect(withSourceTags({ id: "s", tags: ["campus"] }, { title: "x" }).tags).toEqual(["campus"]);
+  });
+
+  it("harvestSource stamps every valid event with the source's registry tags", async () => {
+    const source = {
+      id: "ics-career-test",
+      institution: "Test U",
+      name: "Test U Career Center",
+      adapter: "ics",
+      url: "https://x.edu/career.ics",
+      tags: ["career", "job-fair"],
+    };
+    const doc = [
+      "BEGIN:VCALENDAR",
+      "BEGIN:VEVENT",
+      "UID:1",
+      "SUMMARY:Fall Career Fair",
+      "DTSTART:20260924T140000Z",
+      "CATEGORIES:Employers,Career Fair",
+      "URL:https://x.edu/e/1",
+      "END:VEVENT",
+      "BEGIN:VEVENT",
+      "UID:2",
+      "SUMMARY:Resume Review Drop-in",
+      "DTSTART:20260925T140000Z",
+      "URL:https://x.edu/e/2",
+      "END:VEVENT",
+      "END:VCALENDAR",
+    ].join("\r\n");
+    const fetcher = { get: async () => ({ data: doc, status: 200, headers: {} }) };
+
+    const result = await harvestSource(source, fetcher, { windowDays: 100000 });
+    expect(result.ok).toBe(true);
+    expect(result.events).toHaveLength(2);
+    for (const event of result.events) {
+      expect(event.tags).toEqual(expect.arrayContaining(["career", "job-fair"]));
+    }
+    expect(result.events[0].tags).toEqual(["career", "job-fair", "Employers", "Career Fair"]);
+    expect(result.events[1].tags).toEqual(["career", "job-fair"]);
   });
 });
 

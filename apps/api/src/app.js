@@ -10,6 +10,11 @@
 
 const express = require("express");
 const cors = require("cors");
+const {
+  MongoNetworkError,
+  MongoServerSelectionError,
+  MongoTopologyClosedError,
+} = require("mongodb");
 
 const { ping } = require("./db/client");
 const { notFound, errorHandler, HttpError } = require("./middleware/errors");
@@ -20,20 +25,60 @@ const { ingestOne, ingestBatch, ValidationError } = require("./services/ingest")
 const MAX_BATCH_SIZE = 500;
 
 /**
+ * Parse `CORS_ORIGINS`, a comma-separated allowlist of browser origins.
+ *
+ * Empty (the default) means no cross-origin access at all: the dashboard
+ * calls the API through nginx on the same origin, so nothing needs CORS in
+ * the shipped topology, and the write endpoints are unauthenticated, which
+ * makes a wildcard the wrong default. Set it only for a dashboard served
+ * from a different host, for example `CORS_ORIGINS=https://evenue.example.edu`.
+ *
+ * @param {unknown} value
+ * @returns {string[]|false} an allowlist, or `false` to disable CORS
+ */
+function parseCorsOrigins(value) {
+  if (Array.isArray(value)) return value.length > 0 ? value : false;
+  if (typeof value !== "string") return false;
+  const origins = value
+    .split(",")
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+  return origins.length > 0 ? origins : false;
+}
+
+/**
+ * Is this the database being unreachable, as opposed to a bad request or a
+ * bug? These are the errors a readiness probe would also catch, and the
+ * right answer to a client is 503, not 500.
+ *
+ * @param {unknown} err
+ * @returns {boolean}
+ */
+function isInfrastructureError(err) {
+  return (
+    err instanceof MongoServerSelectionError ||
+    err instanceof MongoNetworkError ||
+    err instanceof MongoTopologyClosedError
+  );
+}
+
+/**
  * @param {{db: import('mongodb').Db, events: import('mongodb').Collection,
- *          logger?: object, corsOrigin?: string|string[], bodyLimit?: string}} deps
+ *          logger?: object, corsOrigins?: string|string[], bodyLimit?: string,
+ *          exposeWhoami?: boolean}} deps
  * @returns {import('express').Express}
  */
 function createApp(deps) {
   const { db, events } = deps;
   const logger = deps.logger ?? console;
+  const exposeWhoami = deps.exposeWhoami ?? process.env.EXPOSE_WHOAMI === "true";
 
   const app = express();
   app.disable("x-powered-by");
 
   app.use(
     cors({
-      origin: deps.corsOrigin ?? process.env.CORS_ORIGIN ?? "*",
+      origin: parseCorsOrigins(deps.corsOrigins ?? process.env.CORS_ORIGINS),
       methods: ["GET", "POST", "OPTIONS"],
     })
   );
@@ -66,9 +111,14 @@ function createApp(deps) {
     });
   });
 
-  app.get("/whoami", (req, res) => {
-    res.json({ pod: process.env.HOSTNAME ?? null, pid: process.pid });
-  });
+  // Which replica answered? Useful when watching a load balancer spread
+  // requests, but it names the pod and the process, so it is off unless
+  // EXPOSE_WHOAMI=true. When off it is indistinguishable from an unknown route.
+  if (exposeWhoami) {
+    app.get("/whoami", (req, res) => {
+      res.json({ pod: process.env.HOSTNAME ?? null, pid: process.pid });
+    });
+  }
 
   // ---- Read side ----------------------------------------------------------
 
@@ -175,6 +225,14 @@ function createApp(deps) {
   app.use((err, req, res, next) => {
     if (err instanceof ValidationError || err instanceof QueryError) {
       err.status = err.status ?? 400;
+    } else if (isInfrastructureError(err)) {
+      next(
+        new HttpError(503, "database unavailable", {
+          code: "service_unavailable",
+          details: { cause: err.name },
+        })
+      );
+      return;
     }
     next(err);
   });
@@ -184,4 +242,4 @@ function createApp(deps) {
   return app;
 }
 
-module.exports = { createApp, MAX_BATCH_SIZE };
+module.exports = { createApp, parseCorsOrigins, isInfrastructureError, MAX_BATCH_SIZE };

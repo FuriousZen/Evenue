@@ -77,22 +77,24 @@ describe("labelled fixture corpus", () => {
 describe("evaluate against the labelled corpus", () => {
   const result = evaluate(corpus.pairs);
 
-  // These assertions are a REGRESSION GUARD on the numbers quoted in the
-  // README. They are deliberately stated as bounds rather than exact values,
-  // so a genuine improvement does not fail the build, but a regression does.
+  // The fixture is a hand-labelled set of duplicate and distinct pairs with
+  // deliberately hard negatives (recurring series, sibling sessions, shared
+  // vocabulary). The floors are stated as bounds rather than exact values so
+  // a change that improves the matcher does not fail the build, while one
+  // that degrades it does.
   //
-  // They are NOT evidence of generalization: the thresholds in config.js were
-  // tuned against this same corpus. The end-to-end synthetic measurement in
-  // scripts/seed.js is the number that carries weight.
-  it("meets the precision floor quoted in the README", () => {
+  // The thresholds in config.js were tuned against this same fixture, so
+  // passing here shows self-consistency, not generalization. The end-to-end
+  // test against the synthetic corpus exercises blocking as well.
+  it("keeps precision on the labelled fixture at or above 0.95", () => {
     expect(result.matrix.precision).toBeGreaterThanOrEqual(0.95);
   });
 
-  it("meets the recall floor quoted in the README", () => {
+  it("keeps recall on the labelled fixture at or above 0.95", () => {
     expect(result.matrix.recall).toBeGreaterThanOrEqual(0.95);
   });
 
-  it("meets the F1 floor quoted in the README", () => {
+  it("keeps F1 on the labelled fixture at or above 0.95", () => {
     expect(result.matrix.f1).toBeGreaterThanOrEqual(0.95);
   });
 

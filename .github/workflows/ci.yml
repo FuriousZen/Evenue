@@ -107,11 +107,13 @@ jobs:
           cache-dependency-path: apps/web/package-lock.json
       - run: npm ci
         working-directory: apps/web
+      - run: npm run lint
+        working-directory: apps/web
       - run: npm run build
         working-directory: apps/web
 
-  # Not run on pull requests: it makes ~113 outbound requests to university
-  # websites, so it is scheduled rather than per-commit.
+  # Not run on pull requests: it makes one outbound request per registered
+  # source to university websites, so it is scheduled rather than per-commit.
   verify-sources:
     name: source registry reachability
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'

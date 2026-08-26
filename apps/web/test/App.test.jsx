@@ -42,8 +42,8 @@ const EVENTS = [
   },
 ];
 
-const META = { sources: ["Career Center Feed", "Student Orgs Portal"], tags: ["career", "club"], totalEvents: 2 };
-const STATS = { canonicalEvents: 19826, duplicatesMerged: 923, listingsSeen: 20749, duplicateReductionRate: 0.0445, distinctSources: 94 };
+const META = { sources: ["Career Center Feed", "Student Orgs Portal"], tags: ["career", "club", "job-fair"], totalEvents: 2 };
+const STATS = { canonicalEvents: 1482, duplicatesMerged: 96, listingsSeen: 1578, duplicateReductionRate: 0.0608, distinctSources: 12 };
 
 /** Record every URL fetched so tests can assert on the query string. */
 let requestedUrls;
@@ -112,8 +112,8 @@ describe("App rendering", () => {
 
   it("shows the corpus stats banner", async () => {
     render(<App />);
-    expect(await screen.findByText("19,826")).toBeInTheDocument();
-    expect(screen.getByText("923")).toBeInTheDocument();
+    expect(await screen.findByText("1,482")).toBeInTheDocument();
+    expect(screen.getByText("96")).toBeInTheDocument();
   });
 
   it("shows an empty state rather than a blank page", async () => {
@@ -198,6 +198,43 @@ describe("query construction", () => {
 
     await user.selectOptions(screen.getByLabelText(/When/i), "all");
     await waitFor(() => expect(requestedUrls.at(-1)).toContain("range=all"));
+  });
+
+  it("offers job fairs and club events as categories", async () => {
+    render(<App />);
+    await screen.findByText("Fall Career Fair");
+    const select = screen.getByLabelText(/Category/i);
+    expect(within(select).getByRole("option", { name: "Job fairs" })).toHaveValue("job-fair");
+    expect(within(select).getByRole("option", { name: "Club events" })).toHaveValue("student-org");
+  });
+
+  it("sends the chosen category as a tag filter", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await screen.findByText("Fall Career Fair");
+
+    await user.selectOptions(screen.getByLabelText(/Category/i), "job-fair");
+    await waitFor(() => expect(requestedUrls.at(-1)).toContain("tag=job-fair"));
+    expect(requestedUrls.at(-1)).toContain("skip=0");
+  });
+
+  it("combines a category with a tag, without repeating the same value", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await screen.findByText("Fall Career Fair");
+
+    await user.selectOptions(screen.getByLabelText(/Category/i), "job-fair");
+    await user.selectOptions(screen.getByLabelText(/^Tag/i), "career");
+    await waitFor(() => {
+      const url = new URL(requestedUrls.at(-1), "http://x");
+      expect(url.searchParams.getAll("tag")).toEqual(["job-fair", "career"]);
+    });
+
+    await user.selectOptions(screen.getByLabelText(/^Tag/i), "job-fair");
+    await waitFor(() => {
+      const url = new URL(requestedUrls.at(-1), "http://x");
+      expect(url.searchParams.getAll("tag")).toEqual(["job-fair"]);
+    });
   });
 });
 

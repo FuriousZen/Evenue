@@ -310,13 +310,14 @@ function acronymSimilarity(a, b, opts = {}) {
  * @param {string} a
  * @param {string} b
  * @param {number} [threshold=0.78] minimum edit-distance similarity
- * @returns {number} 1 when the stems agree, otherwise the edit similarity
+ * @returns {number} 1 when the stems agree, the edit similarity when it
+ *   clears the threshold, otherwise 0 (a different word, not a variant)
  */
 function tokenVariantScore(a, b, threshold = 0.78) {
   if (a === b) return 1;
   if (lightStem(a) === lightStem(b)) return 1;
   const sim = levenshteinSimilarity(a, b);
-  return sim >= threshold ? sim : sim;
+  return sim >= threshold ? sim : 0;
 }
 
 /**

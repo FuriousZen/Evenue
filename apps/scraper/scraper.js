@@ -2,24 +2,7 @@
 "use strict";
 
 /**
- * Evenue scraper entry point.
- *
- *   node scraper.js                          # every enabled source
- *   node scraper.js --tag career             # only career/job-fair feeds
- *   node scraper.js --adapter ics
- *   node scraper.js --source localist-vcu
- *   node scraper.js --dry-run                # harvest but do not POST
- *   node scraper.js --out events.json        # also write harvested events
- *
- * Environment:
- *   API_BASE            default http://localhost:3000
- *   SCRAPE_WINDOW_DAYS  default 90
- *   SCRAPE_CONCURRENCY  default 6
- *   SCRAPE_BATCH_SIZE   default 200
- *   SCRAPE_MAX_PAGES    default 5   (pages per paginated source)
- *   SCRAPE_MAX_EVENTS_PER_SOURCE default 500
- *   HTTP_TIMEOUT_MS     default 20000
- *   HTTP_MIN_HOST_MS    default 1000 (per-host politeness gap)
+ * Evenue scraper entry point. See USAGE below for the flags and environment.
  */
 
 const fs = require("node:fs");
@@ -29,6 +12,30 @@ require("dotenv").config();
 const { selectSources, enabledSources, deadSources } = require("./src/registry");
 const { createFetcher } = require("./src/fetcher");
 const { harvestAll, publishEvents } = require("./src/pipeline");
+
+const USAGE = `Evenue scraper
+
+  node scraper.js                          # every enabled source
+  node scraper.js --tag career             # only career/job-fair feeds
+  node scraper.js --adapter ics
+  node scraper.js --source localist-vcu
+  node scraper.js --region VA
+  node scraper.js --limit 5                # first N matching sources
+  node scraper.js --dry-run                # harvest but do not POST
+  node scraper.js --out events.json        # also write harvested events
+
+--tag, --adapter, --source and --region may be repeated.
+
+Environment:
+  API_BASE            default http://localhost:3000
+  SCRAPE_WINDOW_DAYS  default 90
+  SCRAPE_CONCURRENCY  default 6
+  SCRAPE_BATCH_SIZE   default 200
+  SCRAPE_MAX_PAGES    default 5   (pages per paginated source)
+  SCRAPE_MAX_EVENTS_PER_SOURCE default 500
+  HTTP_TIMEOUT_MS     default 20000
+  HTTP_MIN_HOST_MS    default 1000 (per-host politeness gap)
+`;
 
 /** Accumulate a repeatable CLI flag into an array. */
 function push(args, key, value) {
@@ -63,9 +70,7 @@ function intEnv(name, fallback) {
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   if (args.help) {
-    process.stdout.write(
-      `${fs.readFileSync(__filename, "utf8").split("\n").slice(4, 22).join("\n").replace(/^ \* ?/gm, "")}\n`
-    );
+    process.stdout.write(USAGE);
     return;
   }
 

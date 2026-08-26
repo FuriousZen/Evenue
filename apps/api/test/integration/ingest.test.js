@@ -323,6 +323,31 @@ describe("ingestOne", () => {
     expect(await ctx.events.countDocuments()).toBe(2);
   });
 
+  it("does not count a re-scrape of an already recorded listing as a duplicate", async () => {
+    await ingestOne(ctx.events, listing());
+    await ingestOne(ctx.events, listing());
+    await ingestOne(ctx.events, listing({ title: "fall career fair" }));
+
+    const stored = await ctx.events.findOne({});
+    expect(stored.duplicateCount).toBe(0);
+    expect(stored.sources).toHaveLength(1);
+
+    // A different listing from the same source is a duplicate.
+    await ingestOne(ctx.events, listing({ sourceUrl: "https://example.edu/events/fall-career-fair-2" }));
+    expect((await ctx.events.findOne({})).duplicateCount).toBe(1);
+  });
+
+  it("unions tags across sources so a job-fair source's tag reaches a campus-listed event", async () => {
+    await ingestOne(ctx.events, listing({ tags: ["campus"], sourceId: "campus", sourceUrl: "https://x.edu/c" }));
+    await ingestOne(
+      ctx.events,
+      listing({ tags: ["career", "job-fair"], sourceId: "career", sourceUrl: "https://x.edu/k" })
+    );
+    const stored = await ctx.events.findOne({});
+    expect(stored.tags).toEqual(["campus", "career", "job-fair"]);
+    expect(await ctx.events.countDocuments({ tags: "job-fair" })).toBe(1);
+  });
+
   it("bounds the merge log so a hot event cannot grow unboundedly", async () => {
     await ingestOne(ctx.events, listing());
     for (let i = 0; i < 30; i++) {
@@ -409,6 +434,18 @@ describe("ingestBatch", () => {
   it("handles an empty batch", async () => {
     const summary = await ingestBatch(ctx.events, []);
     expect(summary).toMatchObject({ inserted: 0, merged: 0, failed: 0 });
+  });
+
+  it("rethrows an infrastructure error instead of recording it per item", async () => {
+    const { MongoServerSelectionError } = require("mongodb");
+    const down = {
+      findOne: async () => {
+        throw new MongoServerSelectionError("no primary", {});
+      },
+    };
+    await expect(ingestBatch(down, [listing(), listing({ title: "Other Event" })])).rejects.toBeInstanceOf(
+      MongoServerSelectionError
+    );
   });
 
   it("is idempotent: re-ingesting the same batch adds no documents", async () => {

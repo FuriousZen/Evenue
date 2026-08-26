@@ -14,14 +14,14 @@
  * scorer rejects.
  *
  * Everything is driven by a seeded PRNG, so the same seed always yields the
- * same corpus and the numbers in the README are reproducible.
+ * same corpus and a run can be repeated exactly.
  *
  * IMPORTANT CAVEAT, stated here because it belongs next to the code: the
  * perturbations below are drawn from the same families of variation the
  * normalizer was designed to handle. This corpus is therefore a
- * self-consistency check at scale, NOT an independent benchmark. Real-source
- * numbers (seed from a live scraper harvest) are the honest headline; these
- * are the reproducible-without-network companion.
+ * self-consistency check at scale, NOT an independent benchmark. Seeding
+ * from a live scraper harvest is the real-data counterpart; this is the
+ * version that needs no network.
  */
 
 /**
@@ -88,6 +88,40 @@ const SOURCE_NAMES = [
   "Engineering Events", "Alumni Calendar", "Department Newsletter",
   "University Master Calendar",
 ];
+
+const CAREER_KINDS = new Set([
+  "Career Fair", "Job Fair", "Internship Fair", "Networking Night",
+  "Career Chat", "Resume Review", "Mock Interview Session", "Alumni Mixer",
+  "Industry Night",
+]);
+
+const FAIR_KINDS = new Set(["Career Fair", "Job Fair", "Internship Fair"]);
+
+const ACADEMIC_KINDS = new Set([
+  "Seminar", "Colloquium", "Symposium", "Speaker Series", "Research Showcase",
+  "Tech Talk",
+]);
+
+/**
+ * The registry-style tags a scraped listing of this kind would carry.
+ *
+ * The scraper stamps each event with its source's registry tags (`campus`,
+ * `career`, `job-fair`, `student-org`, `academic`), so a synthetic corpus
+ * has to carry the same vocabulary or a `?tag=job-fair` filter against it
+ * would match nothing.
+ *
+ * @param {string} kind an EVENT_KINDS entry
+ * @param {boolean} clubHosted whether the topic is a student club
+ * @returns {string[]}
+ */
+function registryTags(kind, clubHosted) {
+  const tags = ["campus"];
+  if (CAREER_KINDS.has(kind)) tags.push("career");
+  if (FAIR_KINDS.has(kind)) tags.push("job-fair");
+  if (clubHosted) tags.push("student-org");
+  if (ACADEMIC_KINDS.has(kind)) tags.push("academic");
+  return tags;
+}
 
 // --- Perturbation operators -------------------------------------------------
 // Each takes (text, rng) and returns a variant. They model how DIFFERENT
@@ -208,7 +242,8 @@ function generateCorpus(options = {}) {
 
   for (let group = 0; group < distinctEvents; group++) {
     const kind = pick(EVENT_KINDS);
-    const topic = rng() < 0.5 ? pick(SUBJECTS) : pick(CLUBS);
+    const clubHosted = rng() >= 0.5;
+    const topic = clubHosted ? pick(CLUBS) : pick(SUBJECTS);
     const qualifier = pick(QUALIFIERS);
     const baseTitle = [qualifier, topic, kind].filter(Boolean).join(" ");
 
@@ -258,7 +293,7 @@ function generateCorpus(options = {}) {
         endTime: new Date(startTime.getTime() + 90 * 60_000).toISOString(),
         location,
         org: copy > 0 && rng() < 0.3 ? opAbbreviate(org, rng) : org,
-        tags: [kind.toLowerCase().replace(/ /g, "-")],
+        tags: [...registryTags(kind, clubHosted), kind.toLowerCase().replace(/ /g, "-")],
         sourceName: pick(SOURCE_NAMES),
         sourceId: `synthetic-${Math.floor(rng() * 12)}`,
         sourceUrl: `https://synthetic.edu/events/g${group}/c${copy}`,
@@ -324,4 +359,4 @@ function evaluateClustering(assignments) {
   return { tp, fp, fn, precision, recall, f1, truePairs, predictedPairs };
 }
 
-module.exports = { mulberry32, generateCorpus, evaluateClustering };
+module.exports = { mulberry32, registryTags, generateCorpus, evaluateClustering };

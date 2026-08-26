@@ -51,7 +51,7 @@ lint-infra: ## Validate Kubernetes manifests, compose file and Dockerfiles
 	@hadolint apps/api/Dockerfile apps/scraper/Dockerfile apps/web/Dockerfile
 	@echo "all infrastructure checks passed"
 
-check: test lint-infra ## Everything CI would run
+check: test lint lint-infra ## Everything CI would run
 
 verify-sources: ## Probe every registered source and regenerate registry-status.json
 	@cd apps/scraper && npm run verify:sources

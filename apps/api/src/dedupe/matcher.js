@@ -45,8 +45,8 @@
  * unrelated title over the threshold.
  *
  * Everything is deterministic: no randomness, no seeds, no clock reads. The
- * same pair always yields the same score, which is what makes the
- * precision/recall numbers in the README reproducible.
+ * same pair always yields the same score, which is what makes a merge
+ * decision explainable after the fact.
  */
 
 const {

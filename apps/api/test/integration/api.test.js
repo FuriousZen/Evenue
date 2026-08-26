@@ -33,9 +33,9 @@ describe("health and readiness", () => {
     expect(res.body.mongo.latencyMs).toBeTypeOf("number");
   });
 
-  it("GET /whoami identifies the process", async () => {
-    const res = await api.get("/whoami").expect(200);
-    expect(res.body.pid).toBe(process.pid);
+  it("GET /whoami is not routed unless EXPOSE_WHOAMI is set", async () => {
+    const res = await api.get("/whoami").expect(404);
+    expect(res.body.error).toBe("not_found");
   });
 });
 
@@ -157,6 +157,43 @@ describe("GET /events", () => {
     expect(res.body.events[0].title).toBe("Robotics Club Meeting");
   });
 
+  it("finds a job-fair source's events by their registry tag", async () => {
+    // What the scraper posts for a source registered with
+    // tags ["career", "job-fair"]: registry tags first, then feed tags.
+    await api.post("/events/batch").send({
+      events: [
+        listing({
+          title: "Engineering Expo",
+          tags: ["career", "job-fair", "Employers"],
+          sourceId: "ics-career-test",
+          sourceName: "Test U Career Center",
+          sourceUrl: "https://x.edu/career/expo",
+        }),
+        listing({
+          title: "Fall Career Fair",
+          tags: ["career", "job-fair"],
+          sourceId: "ics-career-test",
+          sourceName: "Test U Career Center",
+          sourceUrl: "https://x.edu/career/fall",
+        }),
+      ],
+    });
+
+    const res = await api.get("/events?tag=job-fair&range=all").expect(200);
+    expect(res.body.count).toBe(2);
+    expect(res.body.events.map((e) => e.title).sort()).toEqual(["Engineering Expo", "Fall Career Fair"]);
+    for (const event of res.body.events) {
+      expect(event.tags).toContain("job-fair");
+    }
+
+    // Both tags at once narrows further; an absent tag returns nothing.
+    const both = await api.get("/events?tag=job-fair&tag=Employers&range=all").expect(200);
+    expect(both.body.count).toBe(1);
+    expect(both.body.events[0].title).toBe("Engineering Expo");
+    const none = await api.get("/events?tag=student-org&range=all").expect(200);
+    expect(none.body.count).toBe(0);
+  });
+
   it("runs a full-text search", async () => {
     const res = await api.get("/events?q=robotics&range=all").expect(200);
     expect(res.body.count).toBe(1);
@@ -268,6 +305,18 @@ describe("GET /meta and /stats", () => {
     expect(res.body.duplicatesMerged).toBe(2);
     expect(res.body.listingsSeen).toBe(4);
     expect(res.body.duplicateReductionRate).toBe(0.5);
+  });
+
+  it("does not let a repeated scrape inflate the duplicate count", async () => {
+    const batch = { events: [listing(), listing({ sourceId: "b", sourceUrl: "https://x.edu/b" })] };
+    await api.post("/events/batch").send(batch);
+    await api.post("/events/batch").send(batch);
+    await api.post("/events/batch").send(batch);
+
+    const res = await api.get("/stats").expect(200);
+    expect(res.body.canonicalEvents).toBe(1);
+    expect(res.body.duplicatesMerged).toBe(1);
+    expect(res.body.listingsSeen).toBe(2);
   });
 
   it("returns zeroes rather than NaN on an empty collection", async () => {

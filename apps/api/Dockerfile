@@ -2,11 +2,6 @@
 #
 # Evenue API image.
 #
-# NOT BUILT in the environment this file was authored in: there is no Docker
-# daemon available there. It has been reviewed against the official Node and
-# Docker documentation and linted with hadolint, but `docker build` has never
-# been run. See README "What is and is not verified".
-#
 # Node 22 (not 20): the MongoDB Node driver v7 declares
 # `engines.node >= 20.19.0`, and node:20-alpine has historically shipped 20.x
 # releases below that floor. Pinning to 22-alpine removes the ambiguity.

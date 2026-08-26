@@ -5,8 +5,7 @@
  *
  * Kept in `src/` rather than `scripts/` so that both the CLI report and the
  * Vitest regression tests measure the matcher through exactly the same code
- * path. If the numbers in the README and the numbers the tests assert against
- * could diverge, the README numbers would be worthless.
+ * path, and cannot disagree with each other.
  */
 
 const { scorePair } = require("./matcher");

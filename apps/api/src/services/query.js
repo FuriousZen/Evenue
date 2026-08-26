@@ -27,10 +27,13 @@ class QueryError extends Error {
  * arrive as strings (or arrays of strings) and never as nested objects.
  * Everything here therefore treats input as untrusted strings.
  *
+ * `tag` may be repeated (`?tag=job-fair&tag=career`), in which case every
+ * tag must be present. Express hands a repeated key over as an array.
+ *
  * @param {Record<string, unknown>} raw
  * @param {Date} [now]
  * @returns {{limit: number, skip: number, q: string, sourceName: string,
- *            tag: string, org: string, range: string, from: Date|null,
+ *            tags: string[], org: string, range: string, from: Date|null,
  *            to: Date|null, sort: string}}
  */
 function parseParams(raw = {}, now = new Date()) {
@@ -39,7 +42,7 @@ function parseParams(raw = {}, now = new Date()) {
 
   const q = text(raw.q, 200);
   const sourceName = text(raw.sourceName, 200);
-  const tag = text(raw.tag, 60);
+  const tags = textList(raw.tag, 60, 5);
   const org = text(raw.org, 200);
   const range = text(raw.range, 10) || "30";
 
@@ -66,7 +69,7 @@ function parseParams(raw = {}, now = new Date()) {
     throw new QueryError("sort=relevance requires a `q` parameter");
   }
 
-  return { limit, skip, q, sourceName, tag, org, range, from, to, sort, now };
+  return { limit, skip, q, sourceName, tags, org, range, from, to, sort, now };
 }
 
 /** @param {unknown} value @param {string} name */
@@ -80,6 +83,27 @@ function parseDate(value, name) {
 function text(value, max) {
   if (typeof value !== "string") return "";
   return value.trim().slice(0, max);
+}
+
+/**
+ * A string or array-of-strings parameter as a de-duplicated list. Anything
+ * that is not a string (an object smuggled in through the query parser, for
+ * instance) is dropped rather than coerced.
+ *
+ * @param {unknown} value
+ * @param {number} max per-item length cap
+ * @param {number} maxItems
+ * @returns {string[]}
+ */
+function textList(value, max, maxItems) {
+  const raw = Array.isArray(value) ? value : [value];
+  const out = [];
+  for (const item of raw) {
+    const cleaned = text(item, max);
+    if (cleaned && !out.includes(cleaned)) out.push(cleaned);
+    if (out.length >= maxItems) break;
+  }
+  return out;
 }
 
 /** @param {unknown} value @param {number} fallback @param {number} min @param {number} max */
@@ -100,7 +124,10 @@ function buildFilter(params) {
 
   if (params.q) filter.$text = { $search: params.q };
   if (params.sourceName) filter.sourceName = params.sourceName;
-  if (params.tag) filter.tags = params.tag;
+  // A single tag stays an equality match so the (tags, startTime) index is
+  // used exactly as before; several tags become $all over the same index.
+  if (params.tags.length === 1) filter.tags = params.tags[0];
+  else if (params.tags.length > 1) filter.tags = { $all: params.tags };
   if (params.org) filter.org = params.org;
 
   // Explicit from/to wins over the `range` shorthand.

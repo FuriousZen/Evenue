@@ -1,12 +1,12 @@
 # Evenue on Kubernetes
 #
+# One file, applied in order: Namespace, ConfigMap, Secret (placeholder, see
+# below), MongoDB StatefulSet, API Deployment with HPA and PDB, web
+# Deployment, scraper CronJob, Ingress, and NetworkPolicies.
+#
 # Validated with:
 #   kubeconform -strict -summary -kubernetes-version 1.36.0 infra/k8s/evenue.yaml
 #   yamllint -c infra/k8s/.yamllint infra/k8s/evenue.yaml
-#
-# NOT validated in the environment this file was authored in: the manifests
-# have never been applied to a live cluster, and HPA scaling behaviour is
-# therefore unverified. See README "What is and is not verified".
 #
 # API versions are pinned to the current stable channel:
 #   HorizontalPodAutoscaler -> autoscaling/v2  (v2beta1 removed in 1.25,
@@ -15,6 +15,9 @@
 #                                               single CPU target)
 #   CronJob                 -> batch/v1        (batch/v1beta1 removed in 1.25)
 #   PodDisruptionBudget     -> policy/v1       (policy/v1beta1 removed in 1.25)
+#   Ingress                 -> networking.k8s.io/v1 (extensions/v1beta1 and
+#                                               networking.k8s.io/v1beta1
+#                                               removed in 1.22)
 #   NetworkPolicy           -> networking.k8s.io/v1
 ---
 apiVersion: v1
@@ -45,6 +48,13 @@ data:
   SCRAPE_WINDOW_DAYS: "90"
   SCRAPE_CONCURRENCY: "6"
   NODE_ENV: "production"
+  # Browser origins allowed to call the API cross-origin, comma-separated.
+  # Empty means none: the dashboard reaches the API through nginx at /api on
+  # its own origin, and the Ingress below keeps both behind one host.
+  CORS_ORIGINS: ""
+  # /whoami names the pod and pid that answered. Handy when watching the
+  # Ingress spread requests across replicas; off unless explicitly wanted.
+  EXPOSE_WHOAMI: "false"
 ---
 # NOTE ON SECRETS
 #
@@ -536,8 +546,9 @@ spec:
   jobTemplate:
     spec:
       backoffLimit: 2
-      # A full 106-source harvest takes ~2 minutes; 30 minutes is generous
-      # headroom without letting a wedged run block the next schedule forever.
+      # A full harvest finishes well inside this. It is headroom for slow
+      # universities, not a budget, and it stops a wedged run from blocking
+      # the next schedule forever.
       activeDeadlineSeconds: 1800
       ttlSecondsAfterFinished: 86400
       template:
@@ -580,8 +591,66 @@ spec:
               emptyDir: {}
 ---
 # ---------------------------------------------------------------------------
-# Network policy: only the API may reach MongoDB
+# Ingress: the one entry point from outside the cluster
 # ---------------------------------------------------------------------------
+# The two Services above are ClusterIP, so without this nothing outside the
+# cluster can reach them. The Ingress terminates at the ingress controller,
+# which load-balances across the ready endpoints of each Service: web's two
+# replicas, and however many api replicas the HPA currently runs.
+#
+# Routing:
+#   /api/*  -> api Service, with the /api prefix stripped, so /api/events
+#              arrives at the API as /events
+#   /*      -> web Service (nginx, static build, SPA fallback)
+#
+# The dashboard itself calls /api on its own origin, so either route works
+# for it: through the Ingress directly to the api Service, or, if the /api
+# rule is removed, through the web pod's nginx, which proxies /api/ to the
+# api Service as well. Keeping the rule here means API traffic skips a hop.
+#
+# Before applying, replace the host below with the DNS name the cluster
+# answers on. `evenue.example.com` is a placeholder and resolves to nothing.
+#
+# The rewrite is expressed with ingress-nginx's annotation because prefix
+# stripping is not part of the Ingress API itself. On a different controller
+# (Traefik, HAProxy, a cloud load balancer), swap the annotation for that
+# controller's equivalent or drop the /api rule and let nginx proxy it.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: evenue
+  namespace: evenue
+  labels:
+    app.kubernetes.io/name: evenue
+    app.kubernetes.io/component: ingress
+  annotations:
+    nginx.ingress.kubernetes.io/rewrite-target: /$2
+    nginx.ingress.kubernetes.io/proxy-body-size: 8m
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: evenue.example.com
+      http:
+        paths:
+          - path: /api(/|$)(.*)
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: api
+                port:
+                  name: http
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: web
+                port:
+                  name: http
+---
+# ---------------------------------------------------------------------------
+# Network policies
+# ---------------------------------------------------------------------------
+# Only the API may reach MongoDB.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -603,3 +672,61 @@ spec:
       ports:
         - protocol: TCP
           port: 27017
+---
+# The API accepts traffic from the ingress controller (browser requests that
+# came through the Ingress), from the web pods (nginx proxying /api), and
+# from the scraper (POST /events/batch). Nothing else in the cluster.
+#
+# The ingress controller is identified by its namespace. `ingress-nginx` is
+# the namespace the upstream ingress-nginx install uses; change the label
+# value if the controller lives elsewhere.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: api-allow-ingress
+  namespace: evenue
+  labels:
+    app.kubernetes.io/name: api
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: api
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: ingress-nginx
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: web
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: scraper
+      ports:
+        - protocol: TCP
+          port: 3000
+---
+# The web pods only ever receive traffic from the ingress controller.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: web-allow-ingress
+  namespace: evenue
+  labels:
+    app.kubernetes.io/name: web
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: web
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: ingress-nginx
+      ports:
+        - protocol: TCP
+          port: 8080

@@ -7,8 +7,8 @@
  *   npm run dedupe:report            # human-readable table
  *   npm run dedupe:report -- --json  # machine-readable, for committing results
  *
- * Every number the README quotes about dedup precision/recall comes from this
- * script. It is deterministic: no clock, no randomness, no network.
+ * Deterministic: no clock, no randomness, no network, so two runs on the
+ * same fixture and config always agree.
  */
 
 const fs = require("node:fs");

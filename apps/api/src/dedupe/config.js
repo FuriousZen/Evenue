@@ -6,9 +6,8 @@
  * drift apart.
  *
  * Values here were chosen by sweeping against the labelled fixture set in
- * `test/fixtures/duplicate-pairs.json` (the README's "Fuzzy deduplication"
- * section has the measured precision/recall). They are not guesses; changing
- * them should be accompanied by re-running `npm run dedupe:report`.
+ * `test/fixtures/duplicate-pairs.json`. They are not guesses; changing them
+ * should be accompanied by re-running `npm run dedupe:report`.
  */
 
 const DEDUPE_CONFIG = Object.freeze({

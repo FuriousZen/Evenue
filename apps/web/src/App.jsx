@@ -24,6 +24,21 @@ const RANGES = [
   { value: "all", label: "All time" },
 ];
 
+/**
+ * Categories are the scraper's registry tags (apps/scraper/src/sources.json),
+ * which every event from a source carries in addition to whatever tags the
+ * feed itself used. They are sent as a `tag` filter alongside the free-form
+ * tag select; the API requires every tag given.
+ */
+const CATEGORIES = [
+  { value: "", label: "All categories" },
+  { value: "job-fair", label: "Job fairs" },
+  { value: "student-org", label: "Club events" },
+  { value: "career", label: "Career services" },
+  { value: "academic", label: "Talks and seminars" },
+  { value: "campus", label: "Campus calendars" },
+];
+
 const PAGE_SIZE = 50;
 
 /** Debounce a rapidly-changing value so typing does not fire a request per keystroke. */
@@ -59,6 +74,7 @@ export default function App() {
 
   const [q, setQ] = useState("");
   const [sourceName, setSourceName] = useState("");
+  const [category, setCategory] = useState("");
   const [tag, setTag] = useState("");
   const [range, setRange] = useState("30");
   const [page, setPage] = useState(0);
@@ -80,9 +96,10 @@ export default function App() {
     params.set("range", range);
     if (debouncedQ.trim()) params.set("q", debouncedQ.trim());
     if (sourceName) params.set("sourceName", sourceName);
-    if (tag) params.set("tag", tag);
+    if (category) params.append("tag", category);
+    if (tag && tag !== category) params.append("tag", tag);
     return params.toString();
-  }, [debouncedQ, sourceName, tag, range, page]);
+  }, [debouncedQ, sourceName, category, tag, range, page]);
 
   const loadEvents = useCallback(async () => {
     inFlight.current?.abort();
@@ -131,7 +148,7 @@ export default function App() {
   // renders an empty list that looks like a bug.
   useEffect(() => {
     setPage(0);
-  }, [debouncedQ, sourceName, tag, range]);
+  }, [debouncedQ, sourceName, category, tag, range]);
 
   return (
     <div className="app">
@@ -175,6 +192,17 @@ export default function App() {
             {meta.sources.map((s) => (
               <option key={s} value={s}>
                 {s}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <label className="field">
+          <span>Category</span>
+          <select value={category} onChange={(e) => setCategory(e.target.value)}>
+            {CATEGORIES.map((c) => (
+              <option key={c.value} value={c.value}>
+                {c.label}
               </option>
             ))}
           </select>

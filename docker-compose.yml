@@ -1,10 +1,5 @@
 # Evenue local stack.
 #
-# NOT RUN in the environment this file was authored in: there is no Docker
-# daemon available there. It is reviewed against the Compose specification but
-# `docker compose up` has never been executed. See README "What is and is not
-# verified".
-#
 # The `version:` key is deliberately absent: it is obsolete in the Compose
 # Specification and current Docker Compose prints a warning when it is present.
 #
@@ -62,6 +57,8 @@ services:
       MONGO_PORT: "27017"
       MONGO_USERNAME: ${MONGO_USERNAME:?set MONGO_USERNAME in .env}
       MONGO_PASSWORD: ${MONGO_PASSWORD:?set MONGO_PASSWORD in .env}
+      # Empty means same-origin only; the web container proxies /api to us.
+      CORS_ORIGINS: ${CORS_ORIGINS:-}
     ports:
       - "127.0.0.1:3000:3000"
     healthcheck:

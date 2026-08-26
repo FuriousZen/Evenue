@@ -2,7 +2,15 @@ import { describe, it, expect } from "vitest";
 import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
-const { mulberry32, generateCorpus, evaluateClustering } = require("../../src/lib/corpus.js");
+const {
+  mulberry32,
+  registryTags,
+  generateCorpus,
+  evaluateClustering,
+} = require("../../src/lib/corpus.js");
+
+/** The tags perf/k6/lib/workload.js filters by; each must exist in the corpus. */
+const WORKLOAD_TAGS = ["career", "job-fair", "student-org", "campus", "academic"];
 
 describe("mulberry32", () => {
   it("is deterministic for a given seed", () => {
@@ -91,6 +99,33 @@ describe("generateCorpus", () => {
   it("spreads events across the requested span", () => {
     const days = new Set(corpus.listings.map((l) => l.startTime.slice(0, 10)));
     expect(days.size).toBeGreaterThan(60);
+  });
+
+  it("carries the registry-style tags the scraper would stamp on real listings", () => {
+    for (const listing of corpus.listings) {
+      expect(listing.tags).toContain("campus");
+    }
+    const withTag = (tag) => corpus.listings.filter((l) => l.tags.includes(tag)).length;
+    for (const tag of WORKLOAD_TAGS) {
+      // The k6 filter share picks one of these at random; every one of them
+      // must return something or the load test measures empty responses.
+      expect(withTag(tag), tag).toBeGreaterThan(0);
+    }
+    expect(withTag("job-fair")).toBeLessThanOrEqual(withTag("career"));
+  });
+});
+
+describe("registryTags", () => {
+  it("marks fairs as both career and job-fair", () => {
+    expect(registryTags("Job Fair", false)).toEqual(["campus", "career", "job-fair"]);
+  });
+
+  it("marks club-hosted events as student-org", () => {
+    expect(registryTags("General Body Meeting", true)).toEqual(["campus", "student-org"]);
+  });
+
+  it("marks talks as academic", () => {
+    expect(registryTags("Colloquium", false)).toEqual(["campus", "academic"]);
   });
 });
 

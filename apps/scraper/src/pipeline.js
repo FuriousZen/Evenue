@@ -7,7 +7,7 @@
  * The central invariant is that ONE BAD SOURCE CANNOT BREAK THE RUN. A
  * university that returns a Cloudflare challenge, a feed that starts serving
  * HTML where ICS used to be, a site that hangs: each of those is recorded
- * as a per-source failure and the other 80 sources still ingest.
+ * as a per-source failure and every other source still ingests.
  */
 
 const localist = require("./adapters/localist");
@@ -76,6 +76,36 @@ function validateEvent(event) {
 }
 
 /**
+ * Stamp a source's registry tags onto an event it produced.
+ *
+ * Adapters emit only the tags the feed itself carries, and those are
+ * whatever taxonomy each university happens to use. The registry tags
+ * (`career`, `job-fair`, `student-org`, `campus`) are the cross-source
+ * vocabulary, so they go onto every document the source yields; otherwise
+ * `GET /events?tag=job-fair` could never find a job fair. Order is
+ * registry tags first, then feed tags, with duplicates dropped.
+ *
+ * @param {object} source registry entry
+ * @param {object} event normalized event
+ * @returns {object} the event with merged tags
+ */
+function withSourceTags(source, event) {
+  const merged = [];
+  const seen = new Set();
+  for (const list of [source.tags, event.tags]) {
+    if (!Array.isArray(list)) continue;
+    for (const tag of list) {
+      if (typeof tag !== "string") continue;
+      const trimmed = tag.trim();
+      if (!trimmed || seen.has(trimmed)) continue;
+      seen.add(trimmed);
+      merged.push(trimmed);
+    }
+  }
+  return { ...event, tags: merged };
+}
+
+/**
  * Harvest one source. Never throws.
  *
  * @param {object} source registry entry
@@ -115,7 +145,7 @@ async function harvestSource(source, fetcher, opts = {}) {
     const valid = [];
     for (const event of result.events) {
       const check = validateEvent(event);
-      if (check.ok) valid.push(event);
+      if (check.ok) valid.push(withSourceTags(source, event));
       else rejected[check.reason] = (rejected[check.reason] ?? 0) + 1;
     }
 
@@ -227,6 +257,7 @@ module.exports = {
   ADAPTER_IMPLS,
   mapConcurrent,
   validateEvent,
+  withSourceTags,
   harvestSource,
   harvestAll,
   publishEvents,

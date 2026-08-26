@@ -15,8 +15,31 @@ const {
   tokenContainment,
   acronymSimilarity,
   residualAnalysis,
+  tokenVariantScore,
 } = require("../../src/dedupe/similarity.js");
 const { tokenize } = require("../../src/dedupe/normalize.js");
+
+describe("tokenVariantScore", () => {
+  it("scores identical tokens and shared stems as 1", () => {
+    expect(tokenVariantScore("workshop", "workshop")).toBe(1);
+    expect(tokenVariantScore("workshop", "workshops")).toBe(1);
+  });
+
+  it("passes the edit similarity through when it clears the threshold", () => {
+    const score = tokenVariantScore("entrepreneurship", "entrepeneurship");
+    expect(score).toBeGreaterThanOrEqual(0.78);
+    expect(score).toBeLessThan(1);
+  });
+
+  it("scores a different word as 0, not as its (low) edit similarity", () => {
+    // "fall" and "spring" share a couple of characters, so their raw edit
+    // similarity is small but non-zero. As a variant score that must be 0:
+    // a caller taking the best score over candidates would otherwise pair
+    // unrelated words when nothing better is available.
+    expect(tokenVariantScore("fall", "spring")).toBe(0);
+    expect(tokenVariantScore("men", "women", 0.9)).toBe(0);
+  });
+});
 
 const round = (x, d = 4) => Number(x.toFixed(d));
 

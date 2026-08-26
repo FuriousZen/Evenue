@@ -8,11 +8,11 @@
  *
  * Why this script exists
  * ----------------------
- * Running the full 106-source registry through the pipeline gives a duplicate
- * collapse rate of about 4%, which sounds terrible but is not a statement
- * about the deduplicator at all; it is a statement about the corpus. Those
- * 106 sources are mostly 82 DIFFERENT universities, and Cornell does not list
- * Purdue's events. There is almost nothing to deduplicate.
+ * Running the whole registry through the pipeline yields a low duplicate
+ * rate, which is not a statement about the deduplicator at all; it is a
+ * statement about the corpus. The registry is mostly DIFFERENT universities,
+ * and Cornell does not list Purdue's events. There is almost nothing to
+ * deduplicate.
  *
  * The interesting question is the conditional one: WHEN the same event is
  * published by two sources, how often is it caught? Campus master calendars
@@ -21,9 +21,8 @@
  * different code path with different venue and organizer conventions.
  *
  * So: load the campus feeds, then load the career sub-feeds on top, and
- * measure what fraction of the overlay was absorbed rather than re-stored.
- * That is the honest analogue of a "eliminated N% of duplicate listings"
- * claim, and it is measured against real data rather than generated data.
+ * report what fraction of the overlay was absorbed rather than re-stored,
+ * against real data rather than generated data.
  */
 
 const fs = require("node:fs");

@@ -37,7 +37,8 @@ export const options = {
     },
   },
   thresholds: {
-    // The resume claim: sub-200 ms p95 at 500 concurrent users.
+    // Fail the run if the 95th percentile crosses 200 ms or more than 1% of
+    // requests fail; both are design targets, not observations.
     http_req_failed: ["rate<0.01"],
     http_req_duration: ["p(95)<200"],
     evenue_request_errors: ["rate<0.01"],

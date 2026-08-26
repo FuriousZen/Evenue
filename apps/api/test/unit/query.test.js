@@ -46,7 +46,17 @@ describe("parseParams", () => {
   it("ignores non-string values for text parameters", () => {
     // Express 5's simple query parser can still produce arrays (?q=a&q=b).
     expect(parseParams({ q: ["a", "b"] }, NOW).q).toBe("");
-    expect(parseParams({ tag: { $ne: null } }, NOW).tag).toBe("");
+    expect(parseParams({ tag: { $ne: null } }, NOW).tags).toEqual([]);
+    expect(parseParams({ tag: ["career", { $ne: null }] }, NOW).tags).toEqual(["career"]);
+  });
+
+  it("accepts a repeated tag parameter, de-duplicated and capped", () => {
+    expect(parseParams({ tag: ["job-fair", "career", "job-fair"] }, NOW).tags).toEqual([
+      "job-fair",
+      "career",
+    ]);
+    const many = parseParams({ tag: ["a", "b", "c", "d", "e", "f", "g"] }, NOW).tags;
+    expect(many).toHaveLength(5);
   });
 
   it("rejects an unparseable date", () => {
@@ -108,6 +118,11 @@ describe("buildFilter", () => {
       parseParams({ sourceName: "Career Center", tag: "career", org: "SWE", range: "all" }, NOW)
     );
     expect(filter).toMatchObject({ sourceName: "Career Center", tags: "career", org: "SWE" });
+  });
+
+  it("requires every tag when several are given", () => {
+    const filter = buildFilter(parseParams({ tag: ["job-fair", "career"], range: "all" }, NOW));
+    expect(filter.tags).toEqual({ $all: ["job-fair", "career"] });
   });
 
   it("never emits an operator object from user input", () => {

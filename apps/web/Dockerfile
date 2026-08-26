@@ -2,11 +2,6 @@
 #
 # Evenue dashboard image.
 #
-# NOT BUILT in the environment this file was authored in: no Docker daemon.
-# `npm run build` WAS run there and succeeds; the containerisation around it is
-# reviewed and hadolint-clean but unbuilt. See README "What is and is not
-# verified".
-#
 # This builds real static assets and serves them with nginx. A Vite dev server
 # (`npm run dev`: HMR, no minification, a bundler in the request path) is not
 # a production frontend.

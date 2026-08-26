@@ -5,8 +5,8 @@ import { Trend, Rate, Counter } from "k6/metrics";
 /**
  * Shared workload definition for the Evenue k6 scenarios.
  *
- * Both the spike and soak scripts drive the SAME request mix, so their p95
- * numbers are directly comparable. If one scenario used a cheaper mix than
+ * Both the spike and soak scripts drive the SAME request mix, so their
+ * latency figures are directly comparable. If one scenario used a cheaper mix than
  * the other, comparing them would be meaningless.
  */
 
@@ -32,6 +32,11 @@ const SEARCH_TERMS = [
   "internship", "engineering", "leadership", "wellness",
 ];
 
+/**
+ * Registry tags. The scraper stamps every event with its source's registry
+ * tags and the synthetic corpus carries the same set, so each of these
+ * matches documents; see the corpus unit test that checks exactly that.
+ */
 const TAGS = ["career", "job-fair", "student-org", "campus", "academic"];
 const RANGES = ["7", "30", "90", "all"];
 

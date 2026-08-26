@@ -193,11 +193,11 @@ function normalizeTags(tags) {
 /**
  * Fetch blocking candidates for an incoming document.
  *
- * The token filter matters: with roughly 20k events over a 90-day window a
- * three-day bucket window alone yields ~700 candidates, while requiring at
- * least one shared title token cuts that by an order of magnitude without
- * losing a real duplicate (two renderings of the same event essentially
- * always share at least one content token after canonicalization).
+ * The token filter matters: on a dense corpus a three-day bucket window
+ * alone returns hundreds of candidates, while requiring at least one shared
+ * title token cuts that sharply without losing a real duplicate (two
+ * renderings of the same event essentially always share at least one
+ * content token after canonicalization).
  *
  * @param {import('mongodb').Collection} collection
  * @param {object} doc
@@ -238,7 +238,13 @@ async function findCandidates(collection, doc, config = DEDUPE_CONFIG) {
  * Merging is ENRICHING, never destructive: a second source that knows the
  * venue fills in a blank venue, but a source with a different opinion does
  * not overwrite one we already have. Sources are appended, de-duplicated by
- * (sourceId, sourceUrl).
+ * (sourceId, sourceUrl), and tags are unioned so a document first seen from
+ * a campus calendar still picks up `job-fair` when the career feed lists it.
+ *
+ * `duplicateCount` only moves when the merge brings a listing we had not
+ * recorded before. Re-scraping the same listing from the same source URL is
+ * not a duplicate, it is the same listing again, and counting it would let
+ * the dedup rate climb with every scheduled run.
  *
  * @param {object} existing the stored canonical document
  * @param {object} incoming the new document
@@ -266,10 +272,11 @@ function buildMergeUpdate(existing, incoming, score, now) {
 
   const newTags = (incoming.tags ?? []).filter((t) => !(existing.tags ?? []).includes(t));
 
-  const update = { $set: set, $inc: { duplicateCount: 1 } };
+  const update = { $set: set };
 
   const push = {};
   if (newSources.length > 0) {
+    update.$inc = { duplicateCount: 1 };
     push.sources = { $each: newSources, $slice: -25 };
   }
   push.mergeLog = {
@@ -400,6 +407,10 @@ async function ingestOne(collection, input, options = {}) {
  * would let both miss the other's insert and store two copies, the exact
  * failure the pipeline exists to prevent.
  *
+ * Only a ValidationError is a per-item failure. Anything else (the database
+ * going away, a driver bug) is thrown out of the batch, because reporting it
+ * as five hundred individual item failures would turn an outage into a 400.
+ *
  * @param {import('mongodb').Collection} collection
  * @param {object[]} inputs
  * @param {{now?: Date, config?: typeof DEDUPE_CONFIG}} [options]
@@ -422,11 +433,12 @@ async function ingestBatch(collection, inputs, options = {}) {
       summary[result.outcome]++;
       summary.results.push({ index, ...result });
     } catch (error) {
+      if (!(error instanceof ValidationError)) throw error;
       summary.failed++;
       summary.errors.push({
         index,
-        message: error?.message ?? String(error),
-        details: error?.details ?? undefined,
+        message: error.message,
+        details: error.details,
       });
     }
   }

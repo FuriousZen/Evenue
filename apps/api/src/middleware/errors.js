@@ -60,11 +60,16 @@ function notFound() {
  * error handlers purely by arity, so `next` cannot be dropped even though it
  * is only used for the headers-sent case.
  *
+ * Stack traces and internal messages stay out of 5xx responses unless
+ * `NODE_ENV=development` or `EXPOSE_STACK=true`. Off is the safe default: a
+ * misconfigured deployment that forgets to set NODE_ENV should not start
+ * handing file paths to the internet.
+ *
  * @param {{exposeStack?: boolean, logger?: {error: Function}}} [options]
  * @returns {import('express').ErrorRequestHandler}
  */
 function errorHandler(options = {}) {
-  const exposeStack = options.exposeStack ?? process.env.NODE_ENV !== "production";
+  const exposeStack = options.exposeStack ?? shouldExposeStack(process.env);
   const logger = options.logger ?? console;
 
   // eslint-disable-next-line no-unused-vars -- arity is the Express contract
@@ -91,6 +96,14 @@ function errorHandler(options = {}) {
 
     res.status(status).json(body);
   };
+}
+
+/**
+ * @param {NodeJS.ProcessEnv} env
+ * @returns {boolean}
+ */
+function shouldExposeStack(env) {
+  return env.NODE_ENV === "development" || env.EXPOSE_STACK === "true";
 }
 
 /**
@@ -121,4 +134,11 @@ function codeForStatus(status) {
   return status >= 500 ? "internal_error" : "request_error";
 }
 
-module.exports = { HttpError, notFound, errorHandler, normalizeStatus, codeForStatus };
+module.exports = {
+  HttpError,
+  notFound,
+  errorHandler,
+  shouldExposeStack,
+  normalizeStatus,
+  codeForStatus,
+};

@@ -9,14 +9,15 @@
  *   node scripts/query-bench.js --iterations 400
  *
  * Reports, per query shape:
- *   - p50 / p95 / p99 latency measured in-process over N repetitions
+ *   - median, 95th and 99th percentile latency measured in-process over N
+ *     repetitions
  *   - the winning plan stage (IXSCAN vs COLLSCAN) and the index name
  *   - totalKeysExamined / totalDocsExamined / nReturned
  *
  * The latency here is DATABASE latency, not end-to-end HTTP latency. It is
  * the right number for answering "is this query indexed and fast", and the
- * wrong number for answering "what does a user experience"; for that, see
- * the k6 results, which go over HTTP through the real Express stack.
+ * wrong number for answering "what does a user experience"; for that, run
+ * the k6 scenarios, which go over HTTP through the real Express stack.
  */
 
 const { connect } = require("../src/db/client");

@@ -12,10 +12,6 @@ import { browseIteration, assertSeeded, BASE_URL } from "./lib/workload.js";
  * Run:
  *   k6 run perf/k6/soak.js
  *   SOAK_VUS=500 SOAK_DURATION=30m k6 run perf/k6/soak.js
- *
- * The committed result was produced with a shortened duration (see
- * perf/results/) because the run happened inside a CI-style container; the
- * duration used is recorded in the result file rather than assumed.
  */
 
 const SOAK_VUS = Number(__ENV.SOAK_VUS || 300);

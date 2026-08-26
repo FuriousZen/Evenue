@@ -6,6 +6,7 @@ const {
   HttpError,
   notFound,
   errorHandler,
+  shouldExposeStack,
   normalizeStatus,
   codeForStatus,
 } = require("../../src/middleware/errors.js");
@@ -118,6 +119,20 @@ describe("errorHandler", () => {
     errorHandler({ logger: silent, exposeStack: true })(new Error("boom"), REQ, res, () => {});
     expect(Array.isArray(res.body.stack)).toBe(true);
     expect(res.body.message).toBe("boom");
+  });
+
+  it("hides the stack by default, even when NODE_ENV is unset", () => {
+    expect(shouldExposeStack({})).toBe(false);
+    expect(shouldExposeStack({ NODE_ENV: "production" })).toBe(false);
+    expect(shouldExposeStack({ NODE_ENV: "test" })).toBe(false);
+    expect(shouldExposeStack({ NODE_ENV: "development" })).toBe(true);
+    expect(shouldExposeStack({ EXPOSE_STACK: "true" })).toBe(true);
+    expect(shouldExposeStack({ EXPOSE_STACK: "1" })).toBe(false);
+
+    const res = makeRes();
+    errorHandler({ logger: silent })(new Error("secret path"), REQ, res, () => {});
+    expect(res.body.message).toBe("Internal server error");
+    expect(res.body.stack).toBeUndefined();
   });
 
   it("delegates to the default handler once headers are already sent", () => {
